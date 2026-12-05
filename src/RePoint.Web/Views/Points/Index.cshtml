@@ -1,7 +1,7 @@
 @model PointSearchViewModel
 @{
     ViewData["Title"] = "Пунктове";
-    var hasFilters = !string.IsNullOrWhiteSpace(Model.City) || Model.MaterialId.HasValue;
+    var matchCount = Model.Points.Count == 1 ? "1 намерен пункт" : $"{Model.Points.Count} намерени пункта";
 }
 
 <header class="page-header">
@@ -11,53 +11,89 @@
 <form method="get" class="filter panel" asp-controller="Points" asp-action="Index">
     <div class="form-field">
         <label for="point-city">Град</label>
-        <input id="point-city" name="city" value="@Model.City" placeholder="Например София" />
+        <input id="point-city" name="city" value="@Model.City" placeholder="Например София"
+               maxlength="@PointSearchViewModel.CityMaxLength"
+               aria-invalid="@(Model.CityError is not null ? "true" : null)"
+               aria-describedby="@(Model.CityError is not null ? "point-city-error" : null)" />
+        @if (Model.CityError is not null)
+        {
+            <p id="point-city-error" class="validation">@Model.CityError</p>
+        }
     </div>
     <div class="form-field">
         <label for="point-material">Материал</label>
-        <select id="point-material" name="materialId">
+        <select id="point-material" name="materialId"
+                aria-invalid="@(Model.MaterialError is not null ? "true" : null)"
+                aria-describedby="@(Model.MaterialError is not null ? "point-material-error" : null)">
             <option value="">Всички материали</option>
             @foreach (var item in Model.Materials)
             {
                 <option value="@item.Id" selected="@(item.Id == Model.MaterialId)">@item.Name</option>
             }
         </select>
+        @if (Model.MaterialError is not null)
+        {
+            <p id="point-material-error" class="validation">@Model.MaterialError</p>
+        }
     </div>
     <div class="filter-actions">
         <button class="btn" type="submit">Търси</button>
-        @if (hasFilters)
+        @if (Model.HasFilters)
         {
-            <a class="text-link" asp-action="Index">Изчисти</a>
+            <a class="text-link" asp-action="Index">Изчисти филтрите</a>
         }
     </div>
 </form>
 
 <p class="demo-note">Всички показани пунктове са демонстрационни.</p>
-@if (Model.Points.Count == 0)
+@if (!Model.HasErrors)
 {
-    <section class="empty-state">
-        <h2>Няма намерени пунктове</h2>
-        <p>Промени града или избери друг материал.</p>
-        @if (hasFilters)
-        {
-            <a class="btn btn-secondary" asp-action="Index">Виж всички пунктове</a>
-        }
-    </section>
-}
-else
-{
-    <div class="cards point-cards">
-        @foreach (var point in Model.Points)
-        {
-            <article class="card point-card">
-                <span class="location-mark" aria-hidden="true"></span>
-                <p class="card-meta">@point.City</p>
-                <h2>@point.Name</h2>
-                <p class="muted">@point.OpeningHours</p>
-                <a class="card-link" asp-action="Details" asp-route-id="@point.Id" aria-label="Подробности за @point.Name">
-                    Подробности <span aria-hidden="true">↗</span>
-                </a>
-            </article>
-        }
-    </div>
+    if (Model.Points.Count == 0)
+    {
+        <section class="empty-state">
+            @if (Model.HasFilters)
+            {
+                <h2>Няма пунктове по тези филтри</h2>
+                <p>Промени града или избери друг материал.</p>
+                <a class="btn btn-secondary" asp-action="Index">Виж всички пунктове</a>
+            }
+            else
+            {
+                <h2>В момента няма активни пунктове</h2>
+            }
+        </section>
+    }
+    else
+    {
+        <section aria-labelledby="point-results">
+            <h2 class="demo-note" id="point-results">@matchCount</h2>
+            <div class="cards point-cards">
+                @foreach (var point in Model.Points)
+                {
+                    <article class="card point-card">
+                        <span class="location-mark" aria-hidden="true"></span>
+                        <p class="card-meta">@point.City</p>
+                        <h3>@point.Name</h3>
+                        <p class="muted">@point.OpeningHours</p>
+                        @if (point.AcceptedMaterials.Count > 0)
+                        {
+                            <ul class="material-tags" aria-label="Приемани материали">
+                                @foreach (var item in point.AcceptedMaterials.OrderBy(x => x.Material.Name))
+                                {
+                                    <li>@item.Material.Name</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="muted">Няма приемани материали.</p>
+                        }
+                        <a class="card-link" asp-action="Details" asp-route-id="@point.Id" aria-label="Подробности за @point.Name">
+                            Подробности <span aria-hidden="true">↗</span>
+                        </a>
+                    </article>
+                }
+            </div>
+        </section>
+    }
 }
