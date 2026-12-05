@@ -1,40 +1,65 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var identityPage = ViewContext.RouteData.Values["page"]?.ToString();
+    var signedIn = SignInManager.IsSignedIn(User);
+}
 <!DOCTYPE html>
 <html lang="bg">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="RePoint – учебна платформа за координация на разделно събиране на отпадъци." />
+    <meta name="description" content="Намери подходящ пункт за разделно предаване и подай заявка с RePoint." />
+    <meta name="theme-color" content="#153a2b" />
     <title>@ViewData["Title"] · RePoint</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Към съдържанието</a>
     <header class="site-header">
         <nav class="container nav" aria-label="Основна навигация">
-            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="logo-mark">♻</span> RePoint</a>
-            <a asp-area="" asp-controller="Points" asp-action="Index">Пунктове</a>
-            <a asp-area="" asp-controller="Materials" asp-action="Index">Материали</a>
-            <a asp-area="" asp-controller="Campaigns" asp-action="Index">Кампании</a>
-            @if (SignInManager.IsSignedIn(User))
-            {
-                <a asp-area="" asp-controller="Requests" asp-action="Index">Моите заявки</a>
-                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
-                    <button type="submit" class="nav-button">Изход</button>
-                </form>
-            }
-            else
-            {
-                <a asp-area="Identity" asp-page="/Account/Login">Вход</a>
-                <a asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
-            }
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="logo-mark" aria-hidden="true">♻︎</span><span>RePoint</span>
+            </a>
+            <div class="nav-links">
+                <a asp-area="" asp-controller="Points" asp-action="Index" aria-current="@(controller == "Points" ? "page" : null)">Пунктове</a>
+                <a asp-area="" asp-controller="Materials" asp-action="Index" aria-current="@(controller == "Materials" ? "page" : null)">Материали</a>
+                <a asp-area="" asp-controller="Campaigns" asp-action="Index" aria-current="@(controller == "Campaigns" ? "page" : null)">Кампании</a>
+                @if (signedIn)
+                {
+                    <a asp-area="" asp-controller="Requests" asp-action="Index" aria-current="@(controller == "Requests" ? "page" : null)">Моите заявки</a>
+                }
+            </div>
+            <div class="nav-account">
+                @if (signedIn)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Manage/Profile" aria-current="@(identityPage == "/Account/Manage/Profile" ? "page" : null)">Профил</a>
+                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
+                        <button type="submit" class="nav-button">Изход</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" aria-current="@(identityPage == "/Account/Login" ? "page" : null)">Вход</a>
+                    <a class="btn nav-cta" asp-area="Identity" asp-page="/Account/Register" aria-current="@(identityPage == "/Account/Register" ? "page" : null)">Регистрация</a>
+                }
+            </div>
         </nav>
     </header>
     <main class="container content" id="main-content">
-        @if (TempData["Notice"] is string msg) { <p role="status" class="notice">@msg</p> }
+        @if (TempData["Notice"] is string msg)
+        {
+            <p role="status" class="notice">@msg</p>
+        }
         @RenderBody()
     </main>
-    <footer class="footer container">© RePoint · Учебен проект · Данните за демо пунктове не са реални</footer>
+    <footer class="site-footer">
+        <div class="container footer">
+            <p><strong>RePoint</strong> <span>·</span> Дипломен проект</p>
+            <p>Посочените пунктове са демонстрационни.</p>
+        </div>
+    </footer>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

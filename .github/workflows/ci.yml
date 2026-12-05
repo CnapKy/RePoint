@@ -1,10 +1,10 @@
 name: RePoint CI
 on:
   push:
-    branches: [main, etap-1-verification]
+    branches: [main, etap-1-verification, etap-2]
   workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches: [main, etap-1-verification]
 permissions:
   contents: read
 jobs:

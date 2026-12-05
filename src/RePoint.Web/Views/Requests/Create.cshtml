@@ -1,11 +1,61 @@
 @model HandoverCreateViewModel
-@{ ViewData["Title"] = "Нова заявка"; }
-<h1>Нова заявка за предаване</h1>
-<p class="muted">На този етап подаването на заявка не означава потвърдено предаване.</p>
-<form method="post" asp-action="Create" class="form-card">
-    <div asp-validation-summary="ModelOnly" class="validation"></div>
-    <label asp-for="CollectionPointId">Пункт</label><select asp-for="CollectionPointId" asp-items="ViewBag.Points"><option value="0">Избери пункт</option></select><span asp-validation-for="CollectionPointId" class="validation"></span>
-    <label asp-for="MaterialId">Материал</label><select asp-for="MaterialId" asp-items="ViewBag.Materials"><option value="0">Избери материал</option></select><span asp-validation-for="MaterialId" class="validation"></span>
-    <label asp-for="EstimatedKg">Приблизително количество в кг</label><input asp-for="EstimatedKg" type="number" step="0.001" min="0.001" max="500" /><span asp-validation-for="EstimatedKg" class="validation"></span>
-    <button class="btn" type="submit">Изпрати заявка</button>
-</form>
+@{
+    ViewData["Title"] = "Нова заявка";
+    var showEmptyQuantity = Model.EstimatedKg == 0 && !ViewData.ModelState.ContainsKey(nameof(Model.EstimatedKg));
+}
+
+<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Моите заявки</a>
+<header class="page-header">
+    <h1>Нова заявка за предаване</h1>
+    <p>Избери пункт, приеман материал и приблизително количество.</p>
+</header>
+<div class="request-layout">
+    <form method="post" asp-action="Create" class="form-card panel"
+          data-handover-form data-materials-url="@Url.Action("Materials", "Requests")">
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+        <div class="form-field">
+            <label asp-for="CollectionPointId">Пункт</label>
+            <select asp-for="CollectionPointId" asp-items="Model.Points" required aria-describedby="point-validation">
+                <option value="">Избери пункт</option>
+            </select>
+            <span id="point-validation" asp-validation-for="CollectionPointId" class="validation"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="MaterialId">Материал</label>
+            <select asp-for="MaterialId" asp-items="Model.Materials" required
+                    aria-describedby="material-status material-validation">
+                <option value="">Избери материал</option>
+            </select>
+            <span id="material-status" class="field-hint" aria-live="polite">
+                @(Model.Points.Count == 0 ? "В момента няма активни пунктове."
+                    : Model.CollectionPointId == 0 ? "Първо избери пункт."
+                    : Model.Materials.Count == 0 ? "Този пункт няма активни материали." : null)
+            </span>
+            <span id="material-validation" asp-validation-for="MaterialId" class="validation"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="EstimatedKg">Приблизително количество в кг</label>
+            <input asp-for="EstimatedKg" type="number" step="0.001" min="0.001" max="500" required
+                   value="@(showEmptyQuantity ? string.Empty : null)" inputmode="decimal"
+                   aria-describedby="quantity-hint quantity-validation" />
+            <span id="quantity-hint" class="field-hint">Между 0,001 и 500 кг, с до три десетични знака.</span>
+            <span id="quantity-validation" asp-validation-for="EstimatedKg" class="validation"></span>
+        </div>
+        <noscript>
+            <p class="field-hint">За да смениш пункта, отвори подробностите за него от каталога.</p>
+            <a class="text-link" asp-controller="Points" asp-action="Index">Към пунктовете</a>
+        </noscript>
+        <div class="form-actions">
+            <button type="submit" class="btn">Изпрати заявка <span aria-hidden="true">↗</span></button>
+        </div>
+    </form>
+    <aside class="guide-panel">
+        <h2>След изпращане</h2>
+        <p>Заявката се записва в „Моите заявки“ със статус „Подадена“.</p>
+        <p>Количеството е приблизително до потвърждение на предаването.</p>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="~/js/handover-form.js" asp-append-version="true" defer></script>
+}

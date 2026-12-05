@@ -1,5 +1,50 @@
 @model MyRequestsViewModel
-@{ ViewData["Title"] = "Моите заявки"; }
-<h1>Моите заявки</h1><p><a class="btn" asp-action="Create">Нова заявка</a></p>
-@if (!Model.Requests.Any()) { <p>Все още нямаш създадени заявки.</p> }
-@foreach (var request in Model.Requests) {<article class="card"><h2>Заявка №@request.Id</h2><p>@request.Material.Name · @request.CollectionPoint.Name</p><p>Очаквано: @request.EstimatedKg кг · Състояние: @request.Status</p></article>}
+@{
+    ViewData["Title"] = "Моите заявки";
+}
+
+<header class="page-header page-header-with-action">
+    <div>
+        <h1>Моите заявки</h1>
+        <p>Проследи заявените количества и статуса на всяко предаване.</p>
+    </div>
+    <a class="btn" asp-action="Create"><span aria-hidden="true">＋</span> Нова заявка</a>
+</header>
+@if (Model.Requests.Count == 0)
+{
+    <section class="empty-state">
+        <h2>Все още нямаш създадени заявки</h2>
+        <p>Избери пункт и материал, за да подадеш първата си заявка.</p>
+        <a class="btn btn-secondary" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
+    </section>
+}
+else
+{
+    <div class="request-list">
+        @foreach (var request in Model.Requests)
+        {
+            var status = request.Status switch
+            {
+                HandoverStatus.Submitted => "Подадена",
+                HandoverStatus.Confirmed => "Потвърдена",
+                HandoverStatus.Cancelled => "Отказана",
+                _ => "Неизвестен статус"
+            };
+            var submittedUtc = DateTime.SpecifyKind(request.SubmittedAtUtc, DateTimeKind.Utc);
+            <article class="card request-card">
+                <div>
+                    <p class="card-meta">
+                        Заявка №@request.Id · <time datetime="@submittedUtc.ToString("O")">@submittedUtc.ToString("dd.MM.yyyy")</time>
+                    </p>
+                    <h2>@request.Material.Name</h2>
+                    <p class="muted">@request.CollectionPoint.Name</p>
+                </div>
+                <div class="request-data">
+                    <span class="status-tag" data-status="@request.Status">@status</span>
+                    <strong>@request.EstimatedKg.ToString("0.###", System.Globalization.CultureInfo.GetCultureInfo("bg-BG")) кг</strong>
+                    <span class="field-hint">Приблизително количество</span>
+                </div>
+            </article>
+        }
+    </div>
+}

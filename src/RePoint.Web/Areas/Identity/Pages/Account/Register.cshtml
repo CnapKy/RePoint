@@ -1,0 +1,47 @@
+@page
+@model RePoint.Web.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<div class="auth-layout">
+    <section class="auth-card" aria-labelledby="register-title">
+        <h1 id="register-title">Създай акаунт</h1>
+        <p>Акаунтът ти дава достъп до подаване и проследяване на заявки за предаване.</p>
+        <form method="post">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <div class="form-field">
+                <label asp-for="Input.Email">Имейл</label>
+                <input asp-for="Input.Email" type="email" autocomplete="username" maxlength="256" required />
+                <span asp-validation-for="Input.Email" class="validation"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Input.Password">Парола</label>
+                <input asp-for="Input.Password" type="password" autocomplete="new-password" minlength="10" maxlength="100"
+                       aria-describedby="password-hint" required />
+                <small id="password-hint">Поне 10 знака с главна и малка латинска буква, цифра и специален знак.</small>
+                <span asp-validation-for="Input.Password" class="validation"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Input.ConfirmPassword">Потвърди паролата</label>
+                <input asp-for="Input.ConfirmPassword" type="password" autocomplete="new-password" maxlength="100" required />
+                <span asp-validation-for="Input.ConfirmPassword" class="validation"></span>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn" type="submit">Регистрация</button>
+            </div>
+        </form>
+        <p>Вече имаш акаунт? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Влез</a></p>
+    </section>
+
+    <aside class="auth-aside">
+        <h2>След регистрацията</h2>
+        <p>Избери пункт, посочи приеман материал и запиши приблизителното количество в заявката си.</p>
+        <a asp-area="" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
+    </aside>
+</div>

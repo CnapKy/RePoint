@@ -1,0 +1,44 @@
+@page
+@model RePoint.Web.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="auth-layout">
+    <section class="auth-card" aria-labelledby="login-title">
+        <h1 id="login-title">Вход в RePoint</h1>
+        <p>Влез, за да подадеш заявка или да прегледаш своите заявки.</p>
+        <form method="post">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+            <div class="form-field">
+                <label asp-for="Input.Email">Имейл</label>
+                <input asp-for="Input.Email" type="email" autocomplete="username" maxlength="256" required />
+                <span asp-validation-for="Input.Email" class="validation"></span>
+            </div>
+
+            <div class="form-field">
+                <label asp-for="Input.Password">Парола</label>
+                <input asp-for="Input.Password" type="password" autocomplete="current-password" maxlength="100" required />
+                <span asp-validation-for="Input.Password" class="validation"></span>
+            </div>
+
+            <label asp-for="Input.RememberMe" class="option-label">
+                <input asp-for="Input.RememberMe" />
+                Запомни ме
+            </label>
+
+            <div class="form-actions">
+                <button class="btn" type="submit">Вход</button>
+            </div>
+        </form>
+        <p>Нямаш акаунт? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Регистрирай се</a></p>
+    </section>
+
+    <aside class="auth-aside">
+        <h2>Планираш предаване?</h2>
+        <p>В каталога можеш да провериш кои материали приема всеки пункт и кога работи.</p>
+        <a asp-area="" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
+    </aside>
+</div>
