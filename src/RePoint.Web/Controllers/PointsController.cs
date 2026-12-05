@@ -35,11 +35,11 @@ public class PointsController : Controller
         return View(model);
     }
 
-    public async Task<IActionResult> Details(int id, CancellationToken ct)
+    public async Task<IActionResult> Details(int id, string? city, int? materialId, CancellationToken ct)
     {
         var point = await _db.CollectionPoints.AsNoTracking()
             .Include(x => x.AcceptedMaterials).ThenInclude(x => x.Material)
             .FirstOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
-        return point is null ? NotFound() : View(point);
+        return point is null ? NotFound() : View(new PointDetailsViewModel(point, city, materialId));
     }
 }

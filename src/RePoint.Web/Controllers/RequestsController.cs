@@ -46,7 +46,7 @@ public class RequestsController(ApplicationDbContext db, IHandoverPolicy policy)
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create(int? pointId, CancellationToken ct)
+    public async Task<IActionResult> Create(int? pointId, int? materialId, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return BadRequest();
@@ -56,6 +56,9 @@ public class RequestsController(ApplicationDbContext db, IHandoverPolicy policy)
 
         if (pointId.HasValue && !model.Points.Any(x => x.Value == FormatId(pointId.Value)))
             return NotFound();
+
+        if (materialId.HasValue && model.Materials.Any(x => x.Value == FormatId(materialId.Value)))
+            model.MaterialId = materialId.Value;
 
         return View(model);
     }

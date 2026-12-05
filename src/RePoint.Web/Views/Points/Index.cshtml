@@ -88,7 +88,7 @@
                         {
                             <p class="muted">Няма приемани материали.</p>
                         }
-                        <a class="card-link" asp-action="Details" asp-route-id="@point.Id" aria-label="Подробности за @point.Name">
+                        <a class="card-link" asp-action="Details" asp-route-id="@point.Id" asp-route-city="@Model.City" asp-route-materialId="@Model.MaterialId" aria-label="Подробности за @point.Name">
                             Подробности <span aria-hidden="true">↗</span>
                         </a>
                     </article>
