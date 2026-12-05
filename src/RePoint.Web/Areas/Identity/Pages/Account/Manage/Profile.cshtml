@@ -8,7 +8,7 @@
     <section class="auth-card" aria-labelledby="profile-title">
         <h1 id="profile-title">Моят профил</h1>
         <dl class="details">
-            <dt>Имейл</dt>
+            <dt>Имейл за вход</dt>
             <dd>@Model.Email</dd>
             @if (Model.Roles.Count > 0)
             {
@@ -22,9 +22,9 @@
             <div class="form-field">
                 <label asp-for="Input.DisplayName">Име за показване</label>
                 <input asp-for="Input.DisplayName" autocomplete="nickname" maxlength="80"
-                       aria-describedby="display-name-hint" />
-                <small id="display-name-hint">По избор. До 80 знака.</small>
-                <span asp-validation-for="Input.DisplayName" class="validation"></span>
+                       aria-describedby="display-name-hint display-name-error" />
+                <small id="display-name-hint" class="field-hint">До 80 знака. Остави полето празно, за да премахнеш името.</small>
+                <span id="display-name-error" asp-validation-for="Input.DisplayName" class="validation"></span>
             </div>
             <div class="form-actions">
                 <button class="btn" type="submit">Запази профила</button>

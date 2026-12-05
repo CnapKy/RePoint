@@ -34,9 +34,19 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManage
         if (user is null)
             return await ExpireSessionAsync();
 
+        var displayName = string.IsNullOrWhiteSpace(Input.DisplayName) ? null : Input.DisplayName.Trim();
+        if (displayName?.Any(char.IsControl) == true)
+            ModelState.AddModelError($"{nameof(Input)}.{nameof(ProfileInput.DisplayName)}", "Въведи името на един ред.");
+
         if (ModelState.IsValid)
         {
-            user.DisplayName = string.IsNullOrWhiteSpace(Input.DisplayName) ? null : Input.DisplayName.Trim();
+            if (string.Equals(displayName, user.DisplayName, StringComparison.Ordinal))
+            {
+                TempData["Notice"] = "Името за показване е без промяна.";
+                return RedirectToPage();
+            }
+
+            user.DisplayName = displayName;
             var result = await userManager.UpdateAsync(user);
             if (result.Succeeded)
             {
