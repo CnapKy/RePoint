@@ -16,18 +16,33 @@ namespace RePoint.Web.Controllers;
 public class RequestsController(ApplicationDbContext db, IHandoverPolicy policy) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(int pageNumber, CancellationToken ct)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var requests = await db.HandoverRequests.AsNoTracking()
+        if (userId is null)
+            return Challenge();
+
+        var ownRequests = db.HandoverRequests.AsNoTracking().Where(x => x.UserId == userId);
+        var totalCount = await ownRequests.CountAsync(ct);
+        var totalPages = Math.Max(1, (totalCount - 1) / MyRequestsViewModel.PageSize + 1);
+        var page = Math.Clamp(pageNumber, 1, totalPages);
+
+        var requests = await ownRequests
             .Include(x => x.CollectionPoint)
             .Include(x => x.Material)
-            .Where(x => x.UserId == userId)
             .OrderByDescending(x => x.SubmittedAtUtc)
             .ThenByDescending(x => x.Id)
+            .Skip((page - 1) * MyRequestsViewModel.PageSize)
+            .Take(MyRequestsViewModel.PageSize)
             .ToListAsync(ct);
 
-        return View(new MyRequestsViewModel { Requests = requests });
+        return View(new MyRequestsViewModel
+        {
+            Requests = requests,
+            Page = page,
+            TotalPages = totalPages,
+            TotalCount = totalCount
+        });
     }
 
     [HttpGet]

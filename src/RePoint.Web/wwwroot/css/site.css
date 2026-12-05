@@ -509,25 +509,63 @@ input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; m
 .auth-card .details { margin-block: 1rem; }
 .auth-aside a { display: inline-block; margin-top: .5rem; font-weight: 700; }
 
-.request-list { display: grid; gap: .7rem; }
+.request-list { display: grid; gap: .85rem; }
 
 .request-card {
-    flex-direction: row;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "heading heading"
+        "material quantity"
+        "date date";
     align-items: start;
-    gap: .75rem 1rem;
+    gap: .7rem 1rem;
 }
 
-.request-card h2 { margin-block: .3rem; }
+.request-card-heading {
+    grid-area: heading;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .45rem .75rem;
+}
+
+.request-card-heading p,
+.request-card-material h2,
+.request-card-material p { margin: 0; }
+
+.request-card-material {
+    grid-area: material;
+    display: grid;
+    justify-items: start;
+    gap: .25rem;
+    overflow-wrap: anywhere;
+}
+
+.request-card-date { grid-area: date; }
 
 .request-data {
+    grid-area: quantity;
     display: grid;
     justify-items: end;
-    gap: .35rem;
+    gap: .15rem;
     text-align: right;
 }
 
 .request-data strong { font-size: 1.15rem; }
+.request-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .7rem 1rem;
+    margin-top: 1.25rem;
+}
+
+.request-pagination-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+.request-pagination-links .btn { flex: 0 0 auto; }
+
 .status-tag { padding: .22rem .55rem; border-radius: 7px; color: #435622; background: #f1f5df; font-size: .81rem; font-weight: 720; }
 .status-tag[data-status="Confirmed"] { background: #e2f5e6; color: #185e34; }
 .status-tag[data-status="Cancelled"] { background: #f4e7e5; color: #7d332c; }
@@ -561,6 +599,9 @@ input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; m
     .nav-account .nav-cta { padding-inline: .55rem; }
     .nav-links a, .nav-account a:not(.btn), .nav-button { padding-inline: .55rem; }
     .nav-links a:first-child { margin-inline-start: -.55rem; }
-    .request-card { flex-direction: column; }
+    .request-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "heading" "material" "quantity" "date";
+    }
     .request-data { justify-items: start; text-align: left; }
 }
