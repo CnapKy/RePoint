@@ -1,0 +1,39 @@
+@page
+@model RePoint.Web.Areas.Identity.Pages.Account.Manage.ProfileModel
+@{
+    ViewData["Title"] = "Моят профил";
+}
+
+<div class="auth-layout">
+    <section class="auth-card" aria-labelledby="profile-title">
+        <h1 id="profile-title">Моят профил</h1>
+        <dl class="details">
+            <dt>Имейл</dt>
+            <dd>@Model.Email</dd>
+            @if (Model.Roles.Count > 0)
+            {
+                <dt>Роли</dt>
+                <dd>@string.Join(", ", Model.Roles)</dd>
+            }
+        </dl>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+            <div class="form-field">
+                <label asp-for="Input.DisplayName">Име за показване</label>
+                <input asp-for="Input.DisplayName" autocomplete="nickname" maxlength="80"
+                       aria-describedby="display-name-hint" />
+                <small id="display-name-hint">По избор. До 80 знака.</small>
+                <span asp-validation-for="Input.DisplayName" class="validation"></span>
+            </div>
+            <div class="form-actions">
+                <button class="btn" type="submit">Запази профила</button>
+            </div>
+        </form>
+    </section>
+    <aside class="auth-aside">
+        <h2>Моите заявки</h2>
+        <p>Виж подадените от теб заявки и текущото им състояние.</p>
+        <a asp-area="" asp-controller="Requests" asp-action="Index">Към моите заявки</a>
+    </aside>
+</div>

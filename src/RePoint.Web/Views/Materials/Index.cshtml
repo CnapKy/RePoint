@@ -1,3 +1,22 @@
 @model IReadOnlyList<Material>
-@{ ViewData["Title"] = "Материали"; }
-<h1>Материали</h1><div class="cards">@foreach (var item in Model) {<article class="card"><h2>@item.Name</h2><p>@item.Description</p></article>}</div>
+@{
+    ViewData["Title"] = "Материали";
+}
+
+<header class="page-header">
+    <h1>Материали</h1>
+    <p>Избери материал, за да намериш пункт, който го приема.</p>
+</header>
+<div class="cards material-cards">
+    @foreach (var item in Model)
+    {
+        <article class="card material-card">
+            <h2>@item.Name</h2>
+            <p class="muted">@item.Description</p>
+            <a class="card-link" asp-controller="Points" asp-action="Index" asp-route-materialId="@item.Id"
+               aria-label="Пунктове за @item.Name">
+                Виж пунктове <span aria-hidden="true">↗</span>
+            </a>
+        </article>
+    }
+</div>

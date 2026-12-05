@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using RePoint.Web.Areas.Identity;
 using RePoint.Web.Data;
 using RePoint.Web.Models;
 using RePoint.Web.Services;
@@ -16,6 +17,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     options.Password.RequireNonAlphanumeric = true;
 })
 .AddRoles<IdentityRole>()
+.AddErrorDescriber<BulgarianIdentityErrors>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
