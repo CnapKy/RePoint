@@ -7,6 +7,7 @@ if (handoverForm) {
     const validation = handoverForm.querySelector("#material-validation");
     const submit = handoverForm.querySelector('button[type="submit"]');
     const quantity = handoverForm.querySelector("#EstimatedKg");
+    const retry = handoverForm.querySelector("#retry-materials");
     let pendingRequest;
 
     function validateQuantity() {
@@ -22,12 +23,19 @@ if (handoverForm) {
     quantity.addEventListener("input", validateQuantity);
     validateQuantity();
 
-    point.addEventListener("change", async () => {
+    function setMaterialsAvailable(available) {
+        material.disabled = !available;
+        submit.disabled = !available;
+    }
+
+    async function refreshMaterials() {
         pendingRequest?.abort();
+        const previousMaterial = material.value;
         material.replaceChildren(new Option("Избери материал", ""));
+        material.classList.remove("input-validation-error");
         validation.textContent = "";
-        material.disabled = false;
-        submit.disabled = false;
+        retry.hidden = true;
+        setMaterialsAvailable(false);
 
         if (!point.value) {
             status.textContent = "Първо избери пункт.";
@@ -36,8 +44,6 @@ if (handoverForm) {
 
         const currentRequest = new AbortController();
         pendingRequest = currentRequest;
-        material.disabled = true;
-        submit.disabled = true;
         status.textContent = "Зареждане на материалите…";
 
         try {
@@ -54,19 +60,21 @@ if (handoverForm) {
             }
 
             for (const item of items) {
-                material.add(new Option(item.text, item.value));
+                material.add(new Option(item.text, item.value, false, item.value === previousMaterial));
             }
 
-            status.textContent = items.length ? "" : "Този пункт няма активни материали.";
+            const hasMaterials = items.length > 0;
+            setMaterialsAvailable(hasMaterials);
+            status.textContent = hasMaterials ? "" : "Този пункт няма приемани материали.";
         } catch {
             if (!currentRequest.signal.aborted) {
-                status.textContent = "Материалите не се заредиха. Избери отново пункт.";
-            }
-        } finally {
-            if (!currentRequest.signal.aborted) {
-                material.disabled = false;
-                submit.disabled = false;
+                status.textContent = "Материалите не се заредиха.";
+                retry.hidden = false;
             }
         }
-    });
+    }
+
+    setMaterialsAvailable(material.options.length > 1);
+    point.addEventListener("change", refreshMaterials);
+    retry.addEventListener("click", refreshMaterials);
 }

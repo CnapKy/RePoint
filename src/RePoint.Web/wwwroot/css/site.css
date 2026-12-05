@@ -465,6 +465,8 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select {
 }
 
 select:disabled { background: var(--pale); color: var(--muted); }
+.form-card .btn:disabled { opacity: .6; cursor: not-allowed; }
+.form-card .btn[hidden] { display: none; }
 input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--forest); }
 
 .option-label {
