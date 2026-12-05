@@ -6,7 +6,21 @@ if (handoverForm) {
     const status = handoverForm.querySelector("#material-status");
     const validation = handoverForm.querySelector("#material-validation");
     const submit = handoverForm.querySelector('button[type="submit"]');
+    const quantity = handoverForm.querySelector("#EstimatedKg");
     let pendingRequest;
+
+    function validateQuantity() {
+        quantity.setCustomValidity("");
+        if (quantity.value && !quantity.validity.patternMismatch) {
+            const kilograms = Number(quantity.value.replace(",", "."));
+            if (kilograms < 0.001 || kilograms > 500) {
+                quantity.setCustomValidity("Въведи количество между 0,001 и 500 кг.");
+            }
+        }
+    }
+
+    quantity.addEventListener("input", validateQuantity);
+    validateQuantity();
 
     point.addEventListener("change", async () => {
         pendingRequest?.abort();

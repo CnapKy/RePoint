@@ -1,7 +1,9 @@
 @model HandoverCreateViewModel
 @{
     ViewData["Title"] = "Нова заявка";
-    var showEmptyQuantity = Model.EstimatedKg == 0 && !ViewData.ModelState.ContainsKey(nameof(Model.EstimatedKg));
+    var quantityValue = ViewData.ModelState.TryGetValue(nameof(Model.EstimatedKg), out var quantityState)
+        ? quantityState.AttemptedValue
+        : Model.EstimatedKg == 0 ? "" : Model.EstimatedKg.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
 <a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Моите заявки</a>
@@ -35,10 +37,10 @@
         </div>
         <div class="form-field">
             <label asp-for="EstimatedKg">Приблизително количество в кг</label>
-            <input asp-for="EstimatedKg" type="number" step="0.001" min="0.001" max="500" required
-                   value="@(showEmptyQuantity ? string.Empty : null)" inputmode="decimal"
+            <input asp-for="EstimatedKg" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required
+                   value="@quantityValue"
                    aria-describedby="quantity-hint quantity-validation" />
-            <span id="quantity-hint" class="field-hint">Между 0,001 и 500 кг, с до три десетични знака.</span>
+            <span id="quantity-hint" class="field-hint">Между 0,001 и 500 кг. Използвай запетая или точка, например 12,345.</span>
             <span id="quantity-validation" asp-validation-for="EstimatedKg" class="validation"></span>
         </div>
         <noscript>
