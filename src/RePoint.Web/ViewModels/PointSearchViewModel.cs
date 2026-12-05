@@ -2,8 +2,15 @@ using RePoint.Web.Models;
 namespace RePoint.Web.ViewModels;
 public class PointSearchViewModel
 {
+    public const int CityMaxLength = 120;
+
     public string? City { get; set; }
     public int? MaterialId { get; set; }
+    public string? CityError { get; set; }
+    public string? MaterialError { get; set; }
     public IReadOnlyList<CollectionPoint> Points { get; set; } = Array.Empty<CollectionPoint>();
     public IReadOnlyList<Material> Materials { get; set; } = Array.Empty<Material>();
+
+    public bool HasErrors => CityError is not null || MaterialError is not null;
+    public bool HasFilters => !string.IsNullOrEmpty(City) || MaterialId.HasValue || HasErrors;
 }

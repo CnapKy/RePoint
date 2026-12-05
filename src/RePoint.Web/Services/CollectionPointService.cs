@@ -16,6 +16,9 @@ public sealed class CollectionPointService : ICollectionPointService
         }
         if (materialId is not null)
             query = query.Where(x => x.AcceptedMaterials.Any(m => m.MaterialId == materialId && m.IsAccepted));
-        return await query.OrderBy(x => x.City).ThenBy(x => x.Name).ToListAsync(ct);
+        return await query.Include(x => x.AcceptedMaterials.Where(m => m.IsAccepted))
+            .ThenInclude(x => x.Material)
+            .OrderBy(x => x.City).ThenBy(x => x.Name).ThenBy(x => x.Id)
+            .ToListAsync(ct);
     }
 }

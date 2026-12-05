@@ -1,12 +1,18 @@
+@using System.Globalization
 @model MyRequestsViewModel
 @{
     ViewData["Title"] = "Моите заявки";
+    var bulgarian = CultureInfo.GetCultureInfo("bg-BG");
+    var sofiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
 }
 
 <header class="page-header page-header-with-action">
     <div>
         <h1>Моите заявки</h1>
-        <p>Проследи заявените количества и статуса на всяко предаване.</p>
+        @if (Model.TotalCount > 0)
+        {
+            <p>@Model.TotalCount @(Model.TotalCount == 1 ? "заявка" : "заявки")</p>
+        }
     </div>
     <a class="btn" asp-action="Create"><span aria-hidden="true">＋</span> Нова заявка</a>
 </header>
@@ -31,20 +37,51 @@ else
                 _ => "Неизвестен статус"
             };
             var submittedUtc = DateTime.SpecifyKind(request.SubmittedAtUtc, DateTimeKind.Utc);
+            var submittedInSofia = TimeZoneInfo.ConvertTimeFromUtc(submittedUtc, sofiaTimeZone);
             <article class="card request-card">
-                <div>
-                    <p class="card-meta">
-                        Заявка №@request.Id · <time datetime="@submittedUtc.ToString("O")">@submittedUtc.ToString("dd.MM.yyyy")</time>
-                    </p>
+                <div class="request-card-heading">
+                    <p class="card-meta">Заявка №@request.Id</p>
+                    <span class="status-tag" data-status="@request.Status">@status</span>
+                </div>
+                <div class="request-card-material">
                     <h2>@request.Material.Name</h2>
-                    <p class="muted">@request.CollectionPoint.Name</p>
+                    @if (request.CollectionPoint.IsActive)
+                    {
+                        <a class="text-link" asp-controller="Points" asp-action="Details" asp-route-id="@request.CollectionPointId">@request.CollectionPoint.Name</a>
+                    }
+                    else
+                    {
+                        <p class="muted">@request.CollectionPoint.Name</p>
+                    }
                 </div>
                 <div class="request-data">
-                    <span class="status-tag" data-status="@request.Status">@status</span>
-                    <strong>@request.EstimatedKg.ToString("0.###", System.Globalization.CultureInfo.GetCultureInfo("bg-BG")) кг</strong>
                     <span class="field-hint">Приблизително количество</span>
+                    <strong>@request.EstimatedKg.ToString("0.###", bulgarian) кг</strong>
                 </div>
+                <time class="request-card-date card-meta" datetime="@submittedUtc.ToString("O", CultureInfo.InvariantCulture)">
+                    @submittedInSofia.ToString("dd.MM.yyyy 'г.,' HH:mm", bulgarian) ч.
+                </time>
             </article>
         }
     </div>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="request-pagination" aria-label="Страници със заявки">
+            <span class="muted">Страница @Model.Page от @Model.TotalPages</span>
+            <div class="request-pagination-links">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn btn-secondary" asp-action="Index" asp-route-pageNumber="@(Model.Page - 1)" rel="prev">
+                        <span aria-hidden="true">←</span> Предишна
+                    </a>
+                }
+                @if (Model.Page < Model.TotalPages)
+                {
+                    <a class="btn btn-secondary" asp-action="Index" asp-route-pageNumber="@(Model.Page + 1)" rel="next">
+                        Следваща <span aria-hidden="true">→</span>
+                    </a>
+                }
+            </div>
+        </nav>
+    }
 }

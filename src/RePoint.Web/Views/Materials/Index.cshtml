@@ -1,4 +1,4 @@
-@model IReadOnlyList<Material>
+@model IReadOnlyList<MaterialCatalogItem>
 @{
     ViewData["Title"] = "Материали";
 }
@@ -13,10 +13,18 @@
         <article class="card material-card">
             <h2>@item.Name</h2>
             <p class="muted">@item.Description</p>
-            <a class="card-link" asp-controller="Points" asp-action="Index" asp-route-materialId="@item.Id"
-               aria-label="Пунктове за @item.Name">
-                Виж пунктове <span aria-hidden="true">↗</span>
-            </a>
+            @if (item.ActivePointCount == 0)
+            {
+                <p class="card-meta">Няма активни пунктове за този материал.</p>
+            }
+            else
+            {
+                <a class="card-link" asp-controller="Points" asp-action="Index" asp-route-materialId="@item.Id"
+                   aria-label="Пунктове за @item.Name">
+                    @(item.ActivePointCount == 1 ? "Виж 1 пункт" : $"Виж {item.ActivePointCount} пункта")
+                    <span aria-hidden="true">↗</span>
+                </a>
+            }
         </article>
     }
 </div>

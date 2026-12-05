@@ -1,25 +1,29 @@
-@model CollectionPoint
+@model PointDetailsViewModel
 @{
-    ViewData["Title"] = Model.Name;
-    var acceptedMaterials = Model.AcceptedMaterials.Where(item => item.IsAccepted)
+    var point = Model.Point;
+    ViewData["Title"] = point.Name;
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.CityFilter) || Model.MaterialFilter.HasValue;
+    var acceptedMaterials = point.AcceptedMaterials.Where(item => item.IsAccepted)
         .OrderBy(item => item.Material.Name).ToList();
 }
 
-<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Всички пунктове</a>
+<a class="back-link" asp-action="Index" asp-route-city="@Model.CityFilter" asp-route-materialId="@Model.MaterialFilter">
+    <span aria-hidden="true">←</span> @(hasFilters ? "Към резултатите" : "Всички пунктове")
+</a>
 <header class="page-header">
-    <h1>@Model.Name</h1>
-    <p>Демонстрационен пункт в @Model.City.</p>
+    <h1>@point.Name</h1>
+    <p>Демонстрационен пункт в @point.City.</p>
 </header>
 <div class="detail-grid">
     <section class="panel detail-panel" aria-labelledby="point-info">
         <h2 id="point-info">Информация за пункта</h2>
         <dl class="details">
             <dt>Град</dt>
-            <dd>@Model.City</dd>
+            <dd>@point.City</dd>
             <dt>Адрес</dt>
-            <dd>@Model.Address</dd>
+            <dd>@point.Address</dd>
             <dt>Работно време</dt>
-            <dd>@Model.OpeningHours</dd>
+            <dd>@point.OpeningHours</dd>
         </dl>
     </section>
     <section class="panel detail-panel" aria-labelledby="accepted-materials">
@@ -36,7 +40,7 @@
                     <li>@item.Material.Name</li>
                 }
             </ul>
-            <a class="btn" asp-controller="Requests" asp-action="Create" asp-route-pointId="@Model.Id">
+            <a class="btn" asp-controller="Requests" asp-action="Create" asp-route-pointId="@point.Id" asp-route-materialId="@Model.PreferredMaterialId">
                 Създай заявка <span aria-hidden="true">↗</span>
             </a>
         }
