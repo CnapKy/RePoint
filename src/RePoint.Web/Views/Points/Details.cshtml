@@ -7,42 +7,44 @@
         .OrderBy(item => item.Material.Name).ToList();
 }
 
-<a class="back-link" asp-action="Index" asp-route-city="@Model.CityFilter" asp-route-materialId="@Model.MaterialFilter">
-    <span aria-hidden="true">←</span> @(hasFilters ? "Към резултатите" : "Всички пунктове")
-</a>
-<header class="page-header">
-    <h1>@point.Name</h1>
-    <p>Демонстрационен пункт в @point.City.</p>
-</header>
-<div class="detail-grid">
-    <section class="panel detail-panel" aria-labelledby="point-info">
-        <h2 id="point-info">Информация за пункта</h2>
-        <dl class="details">
-            <dt>Град</dt>
-            <dd>@point.City</dd>
-            <dt>Адрес</dt>
-            <dd>@point.Address</dd>
-            <dt>Работно време</dt>
-            <dd>@point.OpeningHours</dd>
-        </dl>
-    </section>
-    <section class="panel detail-panel" aria-labelledby="accepted-materials">
-        <h2 id="accepted-materials">Приемани материали</h2>
-        @if (acceptedMaterials.Count == 0)
-        {
-            <p class="muted">В момента за този пункт няма активни материали.</p>
-        }
-        else
-        {
-            <ul class="material-tags">
-                @foreach (var item in acceptedMaterials)
-                {
-                    <li>@item.Material.Name</li>
-                }
-            </ul>
-            <a class="btn" asp-controller="Requests" asp-action="Create" asp-route-pointId="@point.Id" asp-route-materialId="@Model.PreferredMaterialId">
-                Създай заявка <span aria-hidden="true">↗</span>
-            </a>
-        }
-    </section>
-</div>
+<section class="catalog-page catalog-point" aria-labelledby="catalog-title">
+    <a class="back-link" asp-action="Index" asp-route-city="@Model.CityFilter" asp-route-materialId="@Model.MaterialFilter">
+        <span aria-hidden="true">←</span> @(hasFilters ? "Към резултатите" : "Всички пунктове")
+    </a>
+    <header class="catalog-heading">
+        <h1 id="catalog-title">@point.Name</h1>
+        <p>Демонстрационен пункт в @point.City.</p>
+    </header>
+    <div class="detail-grid catalog-detail">
+        <section class="panel detail-panel" aria-labelledby="point-info">
+            <h2 id="point-info">Информация за пункта</h2>
+            <dl class="details">
+                <dt>Град</dt>
+                <dd>@point.City</dd>
+                <dt>Адрес</dt>
+                <dd>@point.Address</dd>
+                <dt>Работно време</dt>
+                <dd>@point.OpeningHours</dd>
+            </dl>
+        </section>
+        <section class="panel detail-panel accepted-panel" aria-labelledby="accepted-materials">
+            <h2 id="accepted-materials">Приемани материали</h2>
+            @if (acceptedMaterials.Count == 0)
+            {
+                <p class="muted">В момента за този пункт няма активни материали.</p>
+            }
+            else
+            {
+                <ul class="material-tags">
+                    @foreach (var item in acceptedMaterials)
+                    {
+                        <li>@item.Material.Name</li>
+                    }
+                </ul>
+                <a class="btn" asp-controller="Requests" asp-action="Create" asp-route-pointId="@point.Id" asp-route-materialId="@Model.PreferredMaterialId">
+                    Създай заявка <span aria-hidden="true">↗</span>
+                </a>
+            }
+        </section>
+    </div>
+</section>
