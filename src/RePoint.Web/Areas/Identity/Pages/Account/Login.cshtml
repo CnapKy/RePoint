@@ -4,8 +4,8 @@
     ViewData["Title"] = "Вход";
 }
 
-<div class="auth-layout">
-    <section class="auth-card" aria-labelledby="login-title">
+<div class="auth-layout account-layout">
+    <section class="auth-card account-card" aria-labelledby="login-title">
         <h1 id="login-title">Вход в RePoint</h1>
         <p>Влез, за да подадеш заявка или да прегледаш своите заявки.</p>
         <form method="post">
@@ -30,15 +30,15 @@
             </label>
 
             <div class="form-actions">
-                <button class="btn" type="submit">Вход</button>
+                <button class="btn account-submit" type="submit">Вход</button>
             </div>
         </form>
         <p>Нямаш акаунт? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Регистрирай се</a></p>
     </section>
 
-    <aside class="auth-aside">
+    <aside class="auth-aside account-aside">
         <h2>Планираш предаване?</h2>
         <p>В каталога можеш да провериш кои материали приема всеки пункт и кога работи.</p>
-        <a asp-area="" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
+        <a class="account-resource" asp-area="" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
     </aside>
 </div>

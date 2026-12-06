@@ -1,0 +1,128 @@
+.account-layout {
+    display: grid;
+    width: min(100%, 980px);
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, .86fr);
+    gap: clamp(.85rem, 3vw, 1.35rem);
+    align-items: stretch;
+    margin-inline: auto;
+}
+
+.account-layout .account-card,
+.account-layout .account-aside {
+    min-width: 0;
+    border-radius: clamp(1.25rem, 4vw, 2rem);
+    padding: clamp(1.25rem, 4.5vw, 3.1rem);
+}
+
+.account-layout .account-card {
+    border: 1px solid #e6dfce;
+    background: #fffdf6;
+    box-shadow: 0 15px 40px rgb(34 51 35 / 7%);
+}
+
+.account-layout .account-card h1 {
+    font-size: clamp(1.9rem, 5vw, 3.2rem);
+    letter-spacing: -.045em;
+}
+
+.account-layout .account-card > p {
+    max-width: 40ch;
+    margin-block: .7rem 1.7rem;
+}
+
+.account-layout .account-card form + p {
+    max-width: none;
+    margin-block: 1.4rem 0;
+    border-top: 1px solid #e7e2d4;
+    padding-top: 1.15rem;
+    font-size: .94rem;
+}
+
+.account-layout .account-card form + p a {
+    font-weight: 700;
+}
+
+.account-layout .account-card .form-field > input {
+    min-height: 48px;
+    border-color: #b7c3ad;
+    border-radius: .75rem;
+    background: #fffefa;
+}
+
+.account-layout .account-submit {
+    width: 100%;
+    min-height: 48px;
+    border-radius: .75rem;
+}
+
+.account-layout .account-details {
+    margin-block: 1.3rem 1.65rem;
+    border: 1px solid #e8dfcd;
+    border-radius: .85rem;
+    padding: 1rem 1.1rem;
+    background: #f6f1e4;
+}
+
+.account-layout .account-details dd {
+    font-weight: 650;
+}
+
+.account-layout .account-aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border: 1px solid #1d4231;
+    color: #f7f5eb;
+    background:
+        radial-gradient(ellipse at 87% -12%, rgb(200 233 125 / 20%) 0%, transparent 58%),
+        linear-gradient(145deg, #1d4431, #102c21 72%);
+}
+
+.account-layout .account-aside h2 {
+    margin-bottom: .65rem;
+    color: #f7f5eb;
+    font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+    letter-spacing: -.035em;
+}
+
+.account-layout .account-aside p {
+    max-width: 31ch;
+    color: #e2ebdb;
+}
+
+.account-layout .account-aside .account-resource {
+    display: flex;
+    width: fit-content;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 1.5rem;
+    border-radius: .75rem;
+    padding: .6rem .9rem;
+    background: #def49e;
+    color: #102c21;
+    text-decoration: none;
+}
+
+.account-layout .account-aside .account-resource:hover {
+    background: #edf9c3;
+}
+
+.account-layout .account-aside .account-resource:focus-visible {
+    outline-color: #f5efdc;
+}
+
+@media (max-width: 760px) {
+    .account-layout {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 520px;
+    }
+
+    .account-layout .account-card,
+    .account-layout .account-aside {
+        padding: clamp(1rem, 5vw, 2rem);
+    }
+
+    .account-layout .account-aside .account-resource {
+        margin-top: 1rem;
+    }
+}
