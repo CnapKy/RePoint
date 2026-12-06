@@ -6,7 +6,7 @@
     var sofiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Sofia");
 }
 
-<header class="page-header page-header-with-action">
+<header class="page-header page-header-with-action request-page-header request-history-header">
     <div>
         <h1>Моите заявки</h1>
         @if (Model.TotalCount > 0)
@@ -18,7 +18,7 @@
 </header>
 @if (Model.Requests.Count == 0)
 {
-    <section class="empty-state">
+    <section class="empty-state request-empty-state">
         <h2>Все още нямаш създадени заявки</h2>
         <p>Избери пункт и материал, за да подадеш първата си заявка.</p>
         <a class="btn btn-secondary" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
@@ -41,8 +41,11 @@ else
             <article class="card request-card">
                 <div class="request-card-heading">
                     <p class="card-meta">Заявка №@request.Id</p>
-                    <span class="status-tag" data-status="@request.Status">@status</span>
+                    <time class="request-card-date card-meta" datetime="@submittedUtc.ToString("O", CultureInfo.InvariantCulture)">
+                        @submittedInSofia.ToString("dd.MM.yyyy 'г.,' HH:mm", bulgarian) ч.
+                    </time>
                 </div>
+                <span class="status-tag" data-status="@request.Status">@status</span>
                 <div class="request-card-material">
                     <h2>@request.Material.Name</h2>
                     @if (request.CollectionPoint.IsActive)
@@ -58,9 +61,6 @@ else
                     <span class="field-hint">Приблизително количество</span>
                     <strong>@request.EstimatedKg.ToString("0.###", bulgarian) кг</strong>
                 </div>
-                <time class="request-card-date card-meta" datetime="@submittedUtc.ToString("O", CultureInfo.InvariantCulture)">
-                    @submittedInSofia.ToString("dd.MM.yyyy 'г.,' HH:mm", bulgarian) ч.
-                </time>
             </article>
         }
     </div>

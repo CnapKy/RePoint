@@ -6,13 +6,13 @@
         : Model.EstimatedKg == 0 ? "" : Model.EstimatedKg.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
-<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Моите заявки</a>
-<header class="page-header">
+<header class="page-header request-page-header request-create-header">
+    <a class="back-link request-back-link" asp-action="Index"><span aria-hidden="true">←</span> Моите заявки</a>
     <h1>Нова заявка за предаване</h1>
     <p>Избери пункт, приеман материал и приблизително количество.</p>
 </header>
 <div class="request-layout">
-    <form method="post" asp-action="Create" class="form-card panel"
+    <form method="post" asp-action="Create" class="form-card panel request-form"
           data-handover-form data-materials-url="@Url.Action("Materials", "Requests")">
         <div asp-validation-summary="ModelOnly" class="validation"></div>
         <div class="form-field">
@@ -50,15 +50,15 @@
             <p class="field-hint">За да смениш пункта, отвори подробностите за него от каталога.</p>
             <a class="text-link" asp-controller="Points" asp-action="Index">Към пунктовете</a>
         </noscript>
-        <div class="form-actions">
+        <div class="form-actions request-submit">
             <button type="submit" class="btn">Изпрати заявка <span aria-hidden="true">↗</span></button>
             <span id="submission-status" class="field-hint" role="status"></span>
         </div>
     </form>
-    <aside class="guide-panel">
+    <aside class="guide-panel request-guide">
         <h2>След изпращане</h2>
-        <p>Заявката се записва в „Моите заявки“ със статус „Подадена“.</p>
-        <p>Количеството е приблизително до потвърждение на предаването.</p>
+        <p>В „Моите заявки“ ще видиш записа със статус „Подадена“.</p>
+        <p>Количеството остава приблизително до потвърждение на предаването.</p>
     </aside>
 </div>
 
