@@ -8,7 +8,9 @@ if (handoverForm) {
     const submit = handoverForm.querySelector('button[type="submit"]');
     const quantity = handoverForm.querySelector("#EstimatedKg");
     const retry = handoverForm.querySelector("#retry-materials");
+    const submissionStatus = handoverForm.querySelector("#submission-status");
     let pendingRequest;
+    let submitting = false;
 
     function validateQuantity() {
         quantity.setCustomValidity("");
@@ -25,7 +27,7 @@ if (handoverForm) {
 
     function setMaterialsAvailable(available) {
         material.disabled = !available;
-        submit.disabled = !available;
+        submit.disabled = !available || submitting;
     }
 
     async function refreshMaterials() {
@@ -77,4 +79,19 @@ if (handoverForm) {
     setMaterialsAvailable(material.options.length > 1);
     point.addEventListener("change", refreshMaterials);
     retry.addEventListener("click", refreshMaterials);
+    handoverForm.addEventListener("submit", event => {
+        if (submitting || submit.disabled) {
+            event.preventDefault();
+            return;
+        }
+
+        submitting = true;
+        submit.disabled = true;
+        submissionStatus.textContent = "Заявката се изпраща…";
+    });
+    window.addEventListener("pageshow", () => {
+        submitting = false;
+        submit.disabled = material.disabled;
+        submissionStatus.textContent = "";
+    });
 }

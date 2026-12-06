@@ -63,7 +63,7 @@ public class RequestsController(ApplicationDbContext db, IHandoverPolicy policy)
         return View(model);
     }
 
-    [HttpGet]
+    [HttpGet, AllowAnonymous]
     public async Task<IActionResult> Materials(int pointId, CancellationToken ct)
     {
         if (pointId < 1 || !ModelState.IsValid)
