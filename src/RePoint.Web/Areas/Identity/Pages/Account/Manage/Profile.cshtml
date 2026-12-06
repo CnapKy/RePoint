@@ -21,7 +21,7 @@
             <div asp-validation-summary="ModelOnly" class="validation"></div>
             <div class="form-field">
                 <label asp-for="Input.DisplayName">Име за показване</label>
-                <input asp-for="Input.DisplayName" autocomplete="nickname" maxlength="80"
+                <input asp-for="Input.DisplayName" aria-invalid="@(ViewData.ModelState.GetFieldValidationState("Input.DisplayName") == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "true" : null)" autocomplete="nickname" maxlength="80"
                        aria-describedby="display-name-hint display-name-error" />
                 <small id="display-name-hint" class="field-hint">До 80 знака. Остави полето празно, за да премахнеш името.</small>
                 <span id="display-name-error" asp-validation-for="Input.DisplayName" class="validation"></span>

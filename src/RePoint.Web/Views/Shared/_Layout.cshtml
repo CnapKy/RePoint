@@ -47,7 +47,7 @@
             </div>
         </nav>
     </header>
-    <main class="container content" id="main-content">
+    <main class="container content" id="main-content" tabindex="-1">
         @if (TempData["Notice"] is string msg)
         {
             <p role="status" class="notice">@msg</p>

@@ -14,14 +14,14 @@
 
             <div class="form-field">
                 <label asp-for="Input.Email">Имейл</label>
-                <input asp-for="Input.Email" type="email" autocomplete="username" maxlength="256" required />
-                <span asp-validation-for="Input.Email" class="validation"></span>
+                <input asp-for="Input.Email" aria-invalid="@(ViewData.ModelState.GetFieldValidationState("Input.Email") == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "true" : null)" aria-describedby="login-email-error" type="email" autocomplete="username" maxlength="256" required />
+                <span id="login-email-error" asp-validation-for="Input.Email" class="validation"></span>
             </div>
 
             <div class="form-field">
                 <label asp-for="Input.Password">Парола</label>
-                <input asp-for="Input.Password" type="password" autocomplete="current-password" maxlength="100" required />
-                <span asp-validation-for="Input.Password" class="validation"></span>
+                <input asp-for="Input.Password" aria-invalid="@(ViewData.ModelState.GetFieldValidationState("Input.Password") == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "true" : null)" aria-describedby="login-password-error" type="password" autocomplete="current-password" maxlength="100" required />
+                <span id="login-password-error" asp-validation-for="Input.Password" class="validation"></span>
             </div>
 
             <label asp-for="Input.RememberMe" class="option-label">

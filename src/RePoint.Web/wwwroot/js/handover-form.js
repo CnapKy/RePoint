@@ -35,6 +35,7 @@ if (handoverForm) {
         const previousMaterial = material.value;
         material.replaceChildren(new Option("Избери материал", ""));
         material.classList.remove("input-validation-error");
+        material.removeAttribute("aria-invalid");
         validation.textContent = "";
         retry.hidden = true;
         setMaterialsAvailable(false);
