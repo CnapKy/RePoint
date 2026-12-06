@@ -609,7 +609,13 @@ input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; m
 
 @media (max-width: 375px) {
     .container { width: calc(100% - 24px); }
+    .brand { gap: 6px; font-size: 1.2rem; }
+    .logo-mark { width: 30px; height: 30px; }
+    .nav-account { gap: .15rem; }
     .nav-account .nav-cta { padding-inline: .55rem; }
+    .hero-copy { padding: 1.45rem 1.2rem; }
+    .hero h1 { font-size: 2.15rem; }
+    .hero h1 span { white-space: nowrap; }
     .nav-links a, .nav-account a:not(.btn), .nav-button { padding-inline: .55rem; }
     .nav-links a:first-child { margin-inline-start: -.55rem; }
     .request-card {
