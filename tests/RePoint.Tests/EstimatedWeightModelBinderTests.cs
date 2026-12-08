@@ -41,6 +41,19 @@ public class EstimatedWeightModelBinderTests
         Assert.Single(context.ModelState[Field]!.Errors);
     }
 
+    [Theory]
+    [InlineData("12,3450")]
+    [InlineData("0.0001")]
+    public async Task BindModelAsync_RejectsMoreThanThreeFractionalDigits(string input)
+    {
+        var context = CreateContext("bg-BG", input);
+
+        await new EstimatedWeightModelBinder().BindModelAsync(context);
+
+        Assert.False(context.Result.IsModelSet);
+        Assert.Contains("три знака", Assert.Single(context.ModelState[Field]!.Errors).ErrorMessage);
+    }
+
     private static DefaultModelBindingContext CreateContext(string cultureName, string? input)
     {
         var values = new Dictionary<string, StringValues>();

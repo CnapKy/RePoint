@@ -11,9 +11,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Намери подходящ пункт за разделно предаване и подай заявка с RePoint." />
-    <meta name="theme-color" content="#153a2b" />
+    <meta name="theme-color" content="#102b20" />
     <title>@ViewData["Title"] · RePoint</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/requests.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main-content">Към съдържанието</a>
@@ -47,7 +50,7 @@
             </div>
         </nav>
     </header>
-    <main class="container content" id="main-content">
+    <main class="container content" id="main-content" tabindex="-1">
         @if (TempData["Notice"] is string msg)
         {
             <p role="status" class="notice">@msg</p>

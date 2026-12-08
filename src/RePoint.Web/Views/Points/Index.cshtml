@@ -1,63 +1,103 @@
 @model PointSearchViewModel
 @{
     ViewData["Title"] = "Пунктове";
-    var hasFilters = !string.IsNullOrWhiteSpace(Model.City) || Model.MaterialId.HasValue;
+    var matchCount = Model.Points.Count == 1 ? "1 намерен пункт" : $"{Model.Points.Count} намерени пункта";
 }
 
-<header class="page-header">
-    <h1>Пунктове за предаване</h1>
-    <p>Търси по град и материал. Отвори пункт, за да видиш работното му време.</p>
-</header>
-<form method="get" class="filter panel" asp-controller="Points" asp-action="Index">
-    <div class="form-field">
-        <label for="point-city">Град</label>
-        <input id="point-city" name="city" value="@Model.City" placeholder="Например София" />
-    </div>
-    <div class="form-field">
-        <label for="point-material">Материал</label>
-        <select id="point-material" name="materialId">
-            <option value="">Всички материали</option>
-            @foreach (var item in Model.Materials)
+<section class="catalog-page" aria-labelledby="catalog-title">
+    <header class="catalog-heading">
+        <h1 id="catalog-title">Пунктове за предаване</h1>
+        <p>Търси по град и материал. Отвори пункт, за да видиш работното му време.</p>
+    </header>
+    <form method="get" class="filter panel catalog-filter" asp-controller="Points" asp-action="Index">
+        <div class="form-field">
+            <label for="point-city">Град</label>
+            <input id="point-city" name="city" value="@Model.City" placeholder="Например София"
+                   maxlength="@PointSearchViewModel.CityMaxLength"
+                   aria-invalid="@(Model.CityError is not null ? "true" : null)"
+                   aria-describedby="@(Model.CityError is not null ? "point-city-error" : null)" />
+            @if (Model.CityError is not null)
             {
-                <option value="@item.Id" selected="@(item.Id == Model.MaterialId)">@item.Name</option>
+                <p id="point-city-error" class="validation">@Model.CityError</p>
             }
-        </select>
-    </div>
-    <div class="filter-actions">
-        <button class="btn" type="submit">Търси</button>
-        @if (hasFilters)
-        {
-            <a class="text-link" asp-action="Index">Изчисти</a>
-        }
-    </div>
-</form>
+        </div>
+        <div class="form-field">
+            <label for="point-material">Материал</label>
+            <select id="point-material" name="materialId"
+                    aria-invalid="@(Model.MaterialError is not null ? "true" : null)"
+                    aria-describedby="@(Model.MaterialError is not null ? "point-material-error" : null)">
+                <option value="">Всички материали</option>
+                @foreach (var item in Model.Materials)
+                {
+                    <option value="@item.Id" selected="@(item.Id == Model.MaterialId)">@item.Name</option>
+                }
+            </select>
+            @if (Model.MaterialError is not null)
+            {
+                <p id="point-material-error" class="validation">@Model.MaterialError</p>
+            }
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Търси</button>
+            @if (Model.HasFilters)
+            {
+                <a class="text-link" asp-action="Index">Изчисти филтрите</a>
+            }
+        </div>
+    </form>
 
-<p class="demo-note">Всички показани пунктове са демонстрационни.</p>
-@if (Model.Points.Count == 0)
-{
-    <section class="empty-state">
-        <h2>Няма намерени пунктове</h2>
-        <p>Промени града или избери друг материал.</p>
-        @if (hasFilters)
+    <p class="catalog-note">Всички показани пунктове са демонстрационни.</p>
+    @if (!Model.HasErrors)
+    {
+        if (Model.Points.Count == 0)
         {
-            <a class="btn btn-secondary" asp-action="Index">Виж всички пунктове</a>
+            <section class="empty-state">
+                @if (Model.HasFilters)
+                {
+                    <h2>Няма пунктове по тези филтри</h2>
+                    <p>Промени града или избери друг материал.</p>
+                    <a class="btn btn-secondary" asp-action="Index">Виж всички пунктове</a>
+                }
+                else
+                {
+                    <h2>В момента няма активни пунктове</h2>
+                }
+            </section>
         }
-    </section>
-}
-else
-{
-    <div class="cards point-cards">
-        @foreach (var point in Model.Points)
+        else
         {
-            <article class="card point-card">
-                <span class="location-mark" aria-hidden="true"></span>
-                <p class="card-meta">@point.City</p>
-                <h2>@point.Name</h2>
-                <p class="muted">@point.OpeningHours</p>
-                <a class="card-link" asp-action="Details" asp-route-id="@point.Id" aria-label="Подробности за @point.Name">
-                    Подробности <span aria-hidden="true">↗</span>
-                </a>
-            </article>
+            <section aria-labelledby="point-results">
+                <h2 class="catalog-results-title" id="point-results">@matchCount</h2>
+                <div class="cards point-cards">
+                    @foreach (var point in Model.Points)
+                    {
+                        <article class="card point-card">
+                            <div class="point-location">
+                                <span class="location-mark" aria-hidden="true"></span>
+                                <p class="card-meta">@point.City</p>
+                            </div>
+                            <h3>@point.Name</h3>
+                            <p class="muted point-hours">@point.OpeningHours</p>
+                            @if (point.AcceptedMaterials.Count > 0)
+                            {
+                                <ul class="material-tags" aria-label="Приемани материали">
+                                    @foreach (var item in point.AcceptedMaterials.OrderBy(x => x.Material.Name))
+                                    {
+                                        <li>@item.Material.Name</li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="muted">Няма приемани материали.</p>
+                            }
+                            <a class="card-link" asp-action="Details" asp-route-id="@point.Id" asp-route-city="@Model.City" asp-route-materialId="@Model.MaterialId" aria-label="Подробности за @point.Name">
+                                Подробности <span class="catalog-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        </article>
+                    }
+                </div>
+            </section>
         }
-    </div>
-}
+    }
+</section>

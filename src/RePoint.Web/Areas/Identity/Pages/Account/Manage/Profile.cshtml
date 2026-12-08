@@ -4,11 +4,11 @@
     ViewData["Title"] = "Моят профил";
 }
 
-<div class="auth-layout">
-    <section class="auth-card" aria-labelledby="profile-title">
+<div class="auth-layout account-layout">
+    <section class="auth-card account-card" aria-labelledby="profile-title">
         <h1 id="profile-title">Моят профил</h1>
-        <dl class="details">
-            <dt>Имейл</dt>
+        <dl class="details account-details">
+            <dt>Имейл за вход</dt>
             <dd>@Model.Email</dd>
             @if (Model.Roles.Count > 0)
             {
@@ -21,19 +21,19 @@
             <div asp-validation-summary="ModelOnly" class="validation"></div>
             <div class="form-field">
                 <label asp-for="Input.DisplayName">Име за показване</label>
-                <input asp-for="Input.DisplayName" autocomplete="nickname" maxlength="80"
-                       aria-describedby="display-name-hint" />
-                <small id="display-name-hint">По избор. До 80 знака.</small>
-                <span asp-validation-for="Input.DisplayName" class="validation"></span>
+                <input asp-for="Input.DisplayName" aria-invalid="@(ViewData.ModelState.GetFieldValidationState("Input.DisplayName") == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "true" : null)" autocomplete="nickname" maxlength="80"
+                       aria-describedby="display-name-hint display-name-error" />
+                <small id="display-name-hint" class="field-hint">До 80 знака. Остави полето празно, за да премахнеш името.</small>
+                <span id="display-name-error" asp-validation-for="Input.DisplayName" class="validation"></span>
             </div>
             <div class="form-actions">
-                <button class="btn" type="submit">Запази профила</button>
+                <button class="btn account-submit" type="submit">Запази профила</button>
             </div>
         </form>
     </section>
-    <aside class="auth-aside">
+    <aside class="auth-aside account-aside">
         <h2>Моите заявки</h2>
         <p>Виж подадените от теб заявки и текущото им състояние.</p>
-        <a asp-area="" asp-controller="Requests" asp-action="Index">Към моите заявки</a>
+        <a class="account-resource" asp-area="" asp-controller="Requests" asp-action="Index">Към моите заявки</a>
     </aside>
 </div>

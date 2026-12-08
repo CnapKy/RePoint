@@ -3,27 +3,33 @@
     ViewData["Title"] = "Кампании";
 }
 
-<header class="page-header">
-    <h1>Кампании</h1>
-    <p>Инициативи за разделно предаване на отпадъци.</p>
-</header>
-@if (Model.Campaigns.Count == 0)
-{
-    <section class="empty-state">
-        <h2>Все още няма публикувани кампании</h2>
-        <a class="btn btn-secondary" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
-    </section>
-}
-else
-{
-    <div class="cards">
-        @foreach (var campaign in Model.Campaigns)
-        {
-            <article class="card">
-                <p class="card-meta">@campaign.StartsAtUtc.ToString("dd.MM.yyyy") – @campaign.EndsAtUtc.ToString("dd.MM.yyyy")</p>
-                <h2>@campaign.Title</h2>
-                <p class="muted">@campaign.Description</p>
-            </article>
-        }
-    </div>
-}
+<section class="catalog-page" aria-labelledby="catalog-title">
+    <header class="catalog-heading">
+        <h1 id="catalog-title">Кампании</h1>
+        <p>Инициативи за разделно предаване на отпадъци.</p>
+    </header>
+    @if (Model.Campaigns.Count == 0)
+    {
+        <section class="empty-state campaign-empty">
+            <h2>Все още няма публикувани кампании</h2>
+            <a class="btn btn-secondary" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
+        </section>
+    }
+    else
+    {
+        <div class="cards campaign-cards">
+            @foreach (var campaign in Model.Campaigns)
+            {
+                <article class="card">
+                    <p class="campaign-date">
+                        <time datetime="@campaign.StartsAtUtc.ToString("yyyy-MM-dd")">@campaign.StartsAtUtc.ToString("dd.MM.yyyy")</time>
+                        –
+                        <time datetime="@campaign.EndsAtUtc.ToString("yyyy-MM-dd")">@campaign.EndsAtUtc.ToString("dd.MM.yyyy")</time>
+                    </p>
+                    <h2>@campaign.Title</h2>
+                    <p class="muted">@campaign.Description</p>
+                </article>
+            }
+        </div>
+    }
+</section>
