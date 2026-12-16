@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="src/RePoint.Data/RePoint.Data.csproj" />
+  <Project Path="src/RePoint.Services/RePoint.Services.csproj" />
   <Project Path="src/RePoint.Web/RePoint.Web.csproj" />
   <Project Path="tests/RePoint.Tests/RePoint.Tests.csproj" />
 </Solution>

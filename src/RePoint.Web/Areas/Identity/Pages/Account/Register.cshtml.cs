@@ -3,23 +3,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
-using RePoint.Web.Data;
-using RePoint.Web.Models;
+using RePoint.Services;
+using RePoint.Data.Entities;
 
 namespace RePoint.Web.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
-public class RegisterModel(
-    ApplicationDbContext db,
-    UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager,
-    RoleManager<IdentityRole> roleManager,
-    ILogger<RegisterModel> logger) : PageModel
+public class RegisterModel(AccountService accounts, SignInManager<ApplicationUser> signInManager) : PageModel
 {
-    private const string DefaultRole = "User";
-
     [BindProperty]
     public RegisterInput Input { get; set; } = new();
 
@@ -31,53 +22,31 @@ public class RegisterModel(
         if (!ModelState.IsValid)
             return Page();
 
-        if (!await roleManager.RoleExistsAsync(DefaultRole))
-        {
-            logger.LogError("Cannot create RePoint accounts because the default Identity role is missing.");
-            ModelState.AddModelError(string.Empty, "Регистрацията е временно недостъпна. Опитай отново по-късно.");
-            return Page();
-        }
-
-        var email = Input.Email.Trim();
-        var user = new ApplicationUser { UserName = email, Email = email };
-
-        IdentityResult result;
-        try
-        {
-            result = await CreateAccountAsync(user, cancellationToken);
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
-        {
-            ModelState.AddModelError("Input.Email", "Вече има акаунт с този имейл.");
-            return Page();
-        }
-
-        if (!result.Succeeded)
+        var result = await accounts.RegisterAsync(Input.Email, Input.Password, cancellationToken);
+        if (result.User is null)
         {
             foreach (var error in result.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
+            {
+                switch (error.Code)
+                {
+                    case AccountService.RegistrationUnavailable:
+                        ModelState.AddModelError(string.Empty, "Регистрацията е временно недостъпна. Опитай отново по-късно.");
+                        break;
+                    case nameof(IdentityErrorDescriber.DuplicateUserName):
+                        ModelState.AddModelError("Input.Email", "Вече има акаунт с този имейл.");
+                        break;
+                    default:
+                        ModelState.AddModelError(string.Empty, error.Description);
+                        break;
+                }
+            }
 
             return Page();
         }
 
-        await signInManager.SignInAsync(user, isPersistent: false);
+        await signInManager.SignInAsync(result.User, isPersistent: false);
         var destination = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : Url.Content("~/");
         return LocalRedirect(destination);
-    }
-
-    private async Task<IdentityResult> CreateAccountAsync(ApplicationUser user, CancellationToken cancellationToken)
-    {
-        // Identity saves the account and its role separately; commit them together.
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var result = await userManager.CreateAsync(user, Input.Password);
-        if (!result.Succeeded)
-            return result;
-
-        var roleResult = await userManager.AddToRoleAsync(user, DefaultRole);
-        if (roleResult.Succeeded)
-            await transaction.CommitAsync(cancellationToken);
-
-        return roleResult;
     }
 
     public class RegisterInput

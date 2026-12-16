@@ -6,7 +6,19 @@
 
 **Окончателно предаване** — 19.04.2027 г.
 
-RePoint е монолитно уеб приложение с ASP.NET Core MVC, Razor, C#, .NET 10, ASP.NET Core Identity и EF Core Code First за Microsoft SQL Server. Контролерите и Razor изгледите са в `src/RePoint.Web`, а началните xUnit тестове са в `tests/RePoint.Tests`.
+RePoint е монолитно уеб приложение с ASP.NET Core MVC, Razor, C#, .NET 10, ASP.NET Core Identity и EF Core Code First за Microsoft SQL Server.
+
+## Архитектура
+
+| Слой | Проект | Отговорност |
+| --- | --- | --- |
+| Presentation Layer | [RePoint.Web](src/RePoint.Web/) | MVC контролери, Razor, вход и сесия, валидация на формите и визуализация. |
+| Service Layer | [RePoint.Services](src/RePoint.Services/) | Каталог, правила за количества, подаване и история на заявки, регистрация и профил. |
+| Data Layer | [RePoint.Data](src/RePoint.Data/) | EF Core, модели на данните, миграции, заявки и транзакции към SQL Server, Identity stores. |
+
+Проектите се изграждат и стартират като едно приложение. При подаване на заявка `RequestsController` предава въведените данни и идентификатора на текущия потребител на `HandoverService`. Услугата проверява количеството чрез `IHandoverPolicy`. `HandoverRepository` проверява приеманите материали и записва заявката в една транзакция. Контролерът показва резултата.
+
+`HandoverRepository` реализира шаблона **Repository**. Интерфейсът му предоставя конкретните операции за заявки и позволява бизнес правилата и страницирането да се тестват отделно от SQL Server. [Диаграма](docs/architecture.mmd) · [Тестове](tests/RePoint.Tests/)
 
 ## Етап 2
 
@@ -68,12 +80,12 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet tool restore
 dotnet restore RePoint.slnx
 dotnet build RePoint.slnx -c Release --no-restore
-dotnet ef database update --project src/RePoint.Web --startup-project src/RePoint.Web --configuration Release --no-build
+dotnet ef database update --project src/RePoint.Data --startup-project src/RePoint.Web --configuration Release --no-build
 dotnet dev-certs https --trust
 dotnet run --project src/RePoint.Web -c Release --no-build --no-launch-profile --urls https://localhost:7246
 ```
 
-Отвори [локалното приложение](https://localhost:7246). Миграцията е в `src/RePoint.Web/Data/Migrations/`. За проверка на таблиците и началните данни използвай [SQL инструкциите](db/README.md).
+Отвори [локалното приложение](https://localhost:7246). Миграцията е в `src/RePoint.Data/Migrations/`. За проверка на таблиците и началните данни използвай [SQL инструкциите](db/README.md).
 
 ## Тестове и документация
 

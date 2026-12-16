@@ -1,4 +1,4 @@
-using RePoint.Web.Models;
+using RePoint.Data.Entities;
 
 namespace RePoint.Web.ViewModels;
 

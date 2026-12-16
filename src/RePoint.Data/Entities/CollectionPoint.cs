@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-namespace RePoint.Web.Models;
+namespace RePoint.Data.Entities;
 public class CollectionPoint
 {
     public int Id { get; set; }

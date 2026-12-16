@@ -1,6 +1,6 @@
 # Начална база данни на RePoint
 
-Моделът в `src/RePoint.Web/Data/ApplicationDbContext.cs` и генерираната миграция `InitialCreate` описват SQL Server схемата. Следвай [README](../README.md), за да настроиш връзката в User Secrets, да компилираш проекта и да приложиш миграцията.
+Моделът в `src/RePoint.Data/ApplicationDbContext.cs` и генерираната миграция `InitialCreate` описват SQL Server схемата. Следвай [README](../README.md), за да настроиш връзката в User Secrets, да компилираш проекта и да приложиш миграцията.
 
 За Windows LocalDB изпълни от корена на проекта:
 

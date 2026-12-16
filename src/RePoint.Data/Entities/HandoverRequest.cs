@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-namespace RePoint.Web.Models;
+namespace RePoint.Data.Entities;
 public enum HandoverStatus { Submitted = 0, Confirmed = 1, Cancelled = 2 }
 public class HandoverRequest
 {

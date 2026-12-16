@@ -1,18 +1,21 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RePoint.Web.Data;
+using RePoint.Services;
 using RePoint.Web.ViewModels;
 namespace RePoint.Web.Controllers;
-public class HomeController : Controller
+public class HomeController(ICatalogService catalog) : Controller
 {
-    private readonly ApplicationDbContext _db;
-    public HomeController(ApplicationDbContext db) => _db = db;
-    public async Task<IActionResult> Index(CancellationToken ct) => View(new HomeViewModel
+    public async Task<IActionResult> Index(CancellationToken ct)
     {
-        ActivePoints = await _db.CollectionPoints.CountAsync(x => x.IsActive, ct),
-        MaterialTypes = await _db.Materials.CountAsync(ct),
-        Campaigns = await _db.Campaigns.CountAsync(ct)
-    });
+        var totals = await catalog.GetTotalsAsync(ct);
+        return View(new HomeViewModel
+        {
+            ActivePoints = totals.ActivePoints,
+            MaterialTypes = totals.MaterialTypes,
+            Campaigns = totals.Campaigns
+        });
+    }
+
+
     [Route("Home/Error/{code:int}")]
     public IActionResult Error(int code)
     {

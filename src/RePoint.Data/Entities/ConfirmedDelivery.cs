@@ -1,4 +1,4 @@
-namespace RePoint.Web.Models;
+namespace RePoint.Data.Entities;
 public class ConfirmedDelivery
 {
     public int Id { get; set; }

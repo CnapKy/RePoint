@@ -1,15 +1,14 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using RePoint.Web.Areas.Identity;
-using RePoint.Web.Data;
-using RePoint.Web.Models;
-using RePoint.Web.Services;
+using RePoint.Data;
+using RePoint.Data.Entities;
+using RePoint.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("RePointDb")
     ?? throw new InvalidOperationException("Missing ConnectionStrings:RePointDb. Set a local user secret.");
 
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddRePointData(connectionString);
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false; // Development only: add email confirmation before public deployment.
@@ -18,7 +17,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 })
 .AddRoles<IdentityRole>()
 .AddErrorDescriber<BulgarianIdentityErrors>()
-.AddEntityFrameworkStores<ApplicationDbContext>();
+.AddRePointStores();
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.HttpOnly = true;
@@ -26,8 +25,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
 });
-builder.Services.AddScoped<ICollectionPointService, CollectionPointService>();
-builder.Services.AddScoped<IHandoverPolicy, HandoverPolicy>();
+builder.Services.AddRePointServices();
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 

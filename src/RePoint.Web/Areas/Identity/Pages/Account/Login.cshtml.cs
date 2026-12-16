@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using RePoint.Web.Models;
+using RePoint.Data.Entities;
 
 namespace RePoint.Web.Areas.Identity.Pages.Account;
 
