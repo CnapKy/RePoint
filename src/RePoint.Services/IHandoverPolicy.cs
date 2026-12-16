@@ -1,5 +1,5 @@
-using RePoint.Web.Models;
-namespace RePoint.Web.Services;
+using RePoint.Data.Entities;
+namespace RePoint.Services;
 public interface IHandoverPolicy
 {
     bool IsValidEstimate(decimal kg);

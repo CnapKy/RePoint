@@ -1,5 +1,5 @@
-using RePoint.Web.Models;
-using RePoint.Web.Services;
+using RePoint.Data.Entities;
+using RePoint.Services;
 using Xunit;
 namespace RePoint.Tests;
 public class HandoverPolicyTests

@@ -1,0 +1,49 @@
+using Microsoft.EntityFrameworkCore;
+using RePoint.Data.Entities;
+
+namespace RePoint.Data;
+
+public sealed class CatalogRepository(ApplicationDbContext db)
+{
+    public Task<int> CountActivePointsAsync(CancellationToken ct)
+        => db.CollectionPoints.CountAsync(point => point.IsActive, ct);
+
+    public Task<int> CountMaterialsAsync(CancellationToken ct)
+        => db.Materials.CountAsync(ct);
+
+    public Task<int> CountCampaignsAsync(CancellationToken ct)
+        => db.Campaigns.CountAsync(ct);
+
+    public async Task<IReadOnlyList<Campaign>> ListCampaignsAsync(CancellationToken ct)
+        => await db.Campaigns.AsNoTracking().OrderByDescending(campaign => campaign.StartsAtUtc).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<Material>> ListMaterialsAsync(CancellationToken ct)
+        => await db.Materials.AsNoTracking().OrderBy(material => material.Name).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<MaterialCatalogItem>> ListMaterialCatalogAsync(CancellationToken ct)
+        => await db.Materials.AsNoTracking().OrderBy(material => material.Name).ThenBy(material => material.Id)
+            .Select(material => new MaterialCatalogItem(material.Id, material.Name, material.Description,
+                material.CollectionPoints.Count(link => link.IsAccepted && link.CollectionPoint.IsActive)))
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<CollectionPoint>> SearchPointsAsync(string? city, int? materialId, CancellationToken ct)
+    {
+        var query = db.CollectionPoints.AsNoTracking().Where(point => point.IsActive);
+        if (!string.IsNullOrEmpty(city))
+            query = query.Where(point => point.City.Contains(city));
+
+        if (materialId.HasValue)
+            query = query.Where(point => point.AcceptedMaterials.Any(
+                link => link.MaterialId == materialId && link.IsAccepted));
+
+        return await query.Include(point => point.AcceptedMaterials.Where(link => link.IsAccepted))
+            .ThenInclude(link => link.Material)
+            .OrderBy(point => point.City).ThenBy(point => point.Name).ThenBy(point => point.Id)
+            .ToListAsync(ct);
+    }
+
+    public Task<CollectionPoint?> FindActivePointAsync(int id, CancellationToken ct)
+        => db.CollectionPoints.AsNoTracking()
+            .Include(point => point.AcceptedMaterials).ThenInclude(link => link.Material)
+            .FirstOrDefaultAsync(point => point.Id == id && point.IsActive, ct);
+}

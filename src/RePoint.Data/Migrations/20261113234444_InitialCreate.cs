@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace RePoint.Web.Data.Migrations
+namespace RePoint.Data.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

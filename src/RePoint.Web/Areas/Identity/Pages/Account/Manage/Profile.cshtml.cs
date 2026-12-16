@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using RePoint.Web.Models;
+using RePoint.Data.Entities;
+using RePoint.Services;
 
 namespace RePoint.Web.Areas.Identity.Pages.Account.Manage;
 
 [Authorize]
-public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager) : PageModel
+public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, AccountService accounts) : PageModel
 {
     [BindProperty]
     public ProfileInput Input { get; set; } = new();
@@ -34,27 +35,23 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManage
         if (user is null)
             return await ExpireSessionAsync();
 
-        var displayName = string.IsNullOrWhiteSpace(Input.DisplayName) ? null : Input.DisplayName.Trim();
-        if (displayName?.Any(char.IsControl) == true)
-            ModelState.AddModelError($"{nameof(Input)}.{nameof(ProfileInput.DisplayName)}", "Въведи името на един ред.");
-
         if (ModelState.IsValid)
         {
-            if (string.Equals(displayName, user.DisplayName, StringComparison.Ordinal))
+            switch (await accounts.UpdateDisplayNameAsync(user, Input.DisplayName))
             {
-                TempData["Notice"] = "Името за показване е без промяна.";
-                return RedirectToPage();
+                case UpdateDisplayNameResult.Unchanged:
+                    TempData["Notice"] = "Името за показване е без промяна.";
+                    return RedirectToPage();
+                case UpdateDisplayNameResult.Saved:
+                    TempData["Notice"] = "Профилът е обновен.";
+                    return RedirectToPage();
+                case UpdateDisplayNameResult.Invalid:
+                    ModelState.AddModelError($"{nameof(Input)}.{nameof(ProfileInput.DisplayName)}", "Въведи името на един ред.");
+                    break;
+                case UpdateDisplayNameResult.Failed:
+                    ModelState.AddModelError(string.Empty, "Промените не бяха запазени. Презареди страницата и опитай отново.");
+                    break;
             }
-
-            user.DisplayName = displayName;
-            var result = await userManager.UpdateAsync(user);
-            if (result.Succeeded)
-            {
-                TempData["Notice"] = "Профилът е обновен.";
-                return RedirectToPage();
-            }
-
-            ModelState.AddModelError(string.Empty, "Промените не бяха запазени. Презареди страницата и опитай отново.");
         }
 
         await LoadProfileAsync(user);
@@ -63,9 +60,9 @@ public class ProfileModel(UserManager<ApplicationUser> userManager, SignInManage
 
     private async Task LoadProfileAsync(ApplicationUser user)
     {
-        Email = user.Email;
-        var roles = await userManager.GetRolesAsync(user);
-        Roles = roles.Select(role => role switch
+        var profile = await accounts.GetProfileAsync(user);
+        Email = profile.Email;
+        Roles = profile.Roles.Select(role => role switch
         {
             "User" => "Потребител",
             "Operator" => "Оператор",

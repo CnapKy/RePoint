@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using RePoint.Web.Data;
+using RePoint.Data;
 
 #nullable disable
 
-namespace RePoint.Web.Data.Migrations
+namespace RePoint.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     partial class ApplicationDbContextModelSnapshot : ModelSnapshot
@@ -189,7 +189,7 @@ namespace RePoint.Web.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.ApplicationUser", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -257,7 +257,7 @@ namespace RePoint.Web.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.Campaign", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.Campaign", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -293,7 +293,7 @@ namespace RePoint.Web.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.CollectionPoint", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.CollectionPoint", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -359,7 +359,7 @@ namespace RePoint.Web.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.ConfirmedDelivery", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.ConfirmedDelivery", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -394,7 +394,7 @@ namespace RePoint.Web.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.HandoverRequest", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.HandoverRequest", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -438,7 +438,7 @@ namespace RePoint.Web.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.IssueReport", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.IssueReport", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -479,7 +479,7 @@ namespace RePoint.Web.Data.Migrations
                     b.ToTable("IssueReports");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.Material", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.Material", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -546,7 +546,7 @@ namespace RePoint.Web.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.Notification", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.Notification", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -576,7 +576,7 @@ namespace RePoint.Web.Data.Migrations
                     b.ToTable("Notifications");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.PointMaterial", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.PointMaterial", b =>
                 {
                     b.Property<int>("CollectionPointId")
                         .HasColumnType("int");
@@ -631,7 +631,7 @@ namespace RePoint.Web.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", null)
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -640,7 +640,7 @@ namespace RePoint.Web.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", null)
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -655,7 +655,7 @@ namespace RePoint.Web.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", null)
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -664,16 +664,16 @@ namespace RePoint.Web.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", null)
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.Campaign", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.Campaign", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.CollectionPoint", "CollectionPoint")
+                    b.HasOne("RePoint.Data.Entities.CollectionPoint", "CollectionPoint")
                         .WithMany()
                         .HasForeignKey("CollectionPointId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -681,15 +681,15 @@ namespace RePoint.Web.Data.Migrations
                     b.Navigation("CollectionPoint");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.ConfirmedDelivery", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.ConfirmedDelivery", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.HandoverRequest", "HandoverRequest")
+                    b.HasOne("RePoint.Data.Entities.HandoverRequest", "HandoverRequest")
                         .WithOne("ConfirmedDelivery")
-                        .HasForeignKey("RePoint.Web.Models.ConfirmedDelivery", "HandoverRequestId")
+                        .HasForeignKey("RePoint.Data.Entities.ConfirmedDelivery", "HandoverRequestId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", "OperatorUser")
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", "OperatorUser")
                         .WithMany()
                         .HasForeignKey("OperatorUserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -700,27 +700,27 @@ namespace RePoint.Web.Data.Migrations
                     b.Navigation("OperatorUser");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.HandoverRequest", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.HandoverRequest", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.CollectionPoint", "CollectionPoint")
+                    b.HasOne("RePoint.Data.Entities.CollectionPoint", "CollectionPoint")
                         .WithMany()
                         .HasForeignKey("CollectionPointId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RePoint.Web.Models.Material", "Material")
+                    b.HasOne("RePoint.Data.Entities.Material", "Material")
                         .WithMany()
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", "User")
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", "User")
                         .WithMany("HandoverRequests")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RePoint.Web.Models.PointMaterial", null)
+                    b.HasOne("RePoint.Data.Entities.PointMaterial", null)
                         .WithMany()
                         .HasForeignKey("CollectionPointId", "MaterialId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -733,15 +733,15 @@ namespace RePoint.Web.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.IssueReport", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.IssueReport", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.CollectionPoint", "CollectionPoint")
+                    b.HasOne("RePoint.Data.Entities.CollectionPoint", "CollectionPoint")
                         .WithMany()
                         .HasForeignKey("CollectionPointId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", null)
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("SubmittedByUserId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -749,9 +749,9 @@ namespace RePoint.Web.Data.Migrations
                     b.Navigation("CollectionPoint");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.Notification", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.Notification", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.ApplicationUser", "User")
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -760,15 +760,15 @@ namespace RePoint.Web.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.PointMaterial", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.PointMaterial", b =>
                 {
-                    b.HasOne("RePoint.Web.Models.CollectionPoint", "CollectionPoint")
+                    b.HasOne("RePoint.Data.Entities.CollectionPoint", "CollectionPoint")
                         .WithMany("AcceptedMaterials")
                         .HasForeignKey("CollectionPointId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("RePoint.Web.Models.Material", "Material")
+                    b.HasOne("RePoint.Data.Entities.Material", "Material")
                         .WithMany("CollectionPoints")
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -779,22 +779,22 @@ namespace RePoint.Web.Data.Migrations
                     b.Navigation("Material");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.ApplicationUser", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.ApplicationUser", b =>
                 {
                     b.Navigation("HandoverRequests");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.CollectionPoint", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.CollectionPoint", b =>
                 {
                     b.Navigation("AcceptedMaterials");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.HandoverRequest", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.HandoverRequest", b =>
                 {
                     b.Navigation("ConfirmedDelivery");
                 });
 
-            modelBuilder.Entity("RePoint.Web.Models.Material", b =>
+            modelBuilder.Entity("RePoint.Data.Entities.Material", b =>
                 {
                     b.Navigation("CollectionPoints");
                 });
