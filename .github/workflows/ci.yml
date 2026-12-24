@@ -23,6 +23,20 @@ jobs:
         run: dotnet build RePoint.slnx -c Release --no-restore
       - name: Unit tests and coverage
         run: dotnet test RePoint.slnx -c Release --no-build --logger trx --collect:"XPlat Code Coverage" --results-directory TestResults
+      - name: Summarize business logic coverage
+        shell: pwsh
+        run: |
+          # TRX also copies the report deeper into its attachment directory.
+          $reports = @(Get-ChildItem -Path 'TestResults/*/coverage.cobertura.xml' -File)
+          if ($reports.Count -ne 1) { throw "Expected one Cobertura report for RePoint.Tests." }
+          [xml]$coverage = Get-Content -LiteralPath $reports[0].FullName -Raw
+          $lines = $coverage.SelectNodes("/coverage/packages/package[@name='RePoint.Services']/classes/class/lines/line")
+          if ($lines.Count -eq 0) { throw "Missing line coverage for RePoint.Services." }
+          $covered = @($lines | Where-Object { [int]$_.hits -gt 0 }).Count
+          $percent = (100 * $covered / $lines.Count).ToString('F2', [cultureinfo]'bg-BG')
+          $summary = "**RePoint.Services** — $covered от $($lines.Count) изпълними реда ($percent%)."
+          Write-Output $summary
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $summary
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
