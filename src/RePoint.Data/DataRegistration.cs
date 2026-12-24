@@ -11,7 +11,7 @@ public static class DataRegistration
         services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<CatalogRepository>();
         services.AddScoped<IHandoverRepository, HandoverRepository>();
-        services.AddScoped<AccountStore>();
+        services.AddScoped<IAccountStore, AccountStore>();
         return services;
     }
 

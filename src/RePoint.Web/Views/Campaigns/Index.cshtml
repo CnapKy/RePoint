@@ -11,6 +11,7 @@
     @if (Model.Campaigns.Count == 0)
     {
         <section class="empty-state campaign-empty">
+            <span class="icon icon-calendar" aria-hidden="true"></span>
             <h2>Все още няма публикувани кампании</h2>
             <a class="btn btn-secondary" asp-controller="Points" asp-action="Index">Разгледай пунктовете</a>
         </section>

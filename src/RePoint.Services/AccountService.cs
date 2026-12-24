@@ -6,7 +6,7 @@ using RePoint.Data.Entities;
 namespace RePoint.Services;
 
 public sealed class AccountService(
-    AccountStore store,
+    IAccountStore store,
     ILogger<AccountService> logger)
 {
     private const string DefaultRole = "User";
@@ -38,9 +38,14 @@ public sealed class AccountService(
         if (string.Equals(displayName, user.DisplayName, StringComparison.Ordinal))
             return UpdateDisplayNameResult.Unchanged;
 
+        var originalName = user.DisplayName;
         user.DisplayName = displayName;
         var result = await store.UpdateAsync(user);
-        return result.Succeeded ? UpdateDisplayNameResult.Saved : UpdateDisplayNameResult.Failed;
+        if (result.Succeeded)
+            return UpdateDisplayNameResult.Saved;
+
+        user.DisplayName = originalName;
+        return UpdateDisplayNameResult.Failed;
     }
 }
 

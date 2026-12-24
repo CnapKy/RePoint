@@ -10,11 +10,14 @@ public class HomeController(ICatalogService catalog) : Controller
         return View(new HomeViewModel
         {
             ActivePoints = totals.ActivePoints,
-            MaterialTypes = totals.MaterialTypes,
+            Search = new PointSearchViewModel
+            {
+                Materials = await catalog.GetMaterialCatalogAsync(ct),
+                Cities = await catalog.GetActiveCitiesAsync(ct)
+            },
             Campaigns = totals.Campaigns
         });
     }
-
 
     [Route("Home/Error/{code:int}")]
     public IActionResult Error(int code)

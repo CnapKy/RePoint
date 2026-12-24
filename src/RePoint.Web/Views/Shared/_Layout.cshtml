@@ -4,6 +4,7 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var identityPage = ViewContext.RouteData.Values["page"]?.ToString();
     var signedIn = SignInManager.IsSignedIn(User);
+    var home = controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
 }
 <!DOCTYPE html>
 <html lang="bg">
@@ -11,7 +12,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Намери подходящ пункт за разделно предаване и подай заявка с RePoint." />
-    <meta name="theme-color" content="#102b20" />
+    <meta name="theme-color" content="#125844" />
+    <link rel="icon" type="image/png" href="~/images/repoint.png" asp-append-version="true" />
+    <link rel="preload" href="~/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
     <title>@ViewData["Title"] · RePoint</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
@@ -22,38 +25,39 @@
     <a class="skip-link" href="#main-content">Към съдържанието</a>
     <header class="site-header">
         <nav class="container nav" aria-label="Основна навигация">
-            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
-                <span class="logo-mark" aria-hidden="true">♻︎</span><span>RePoint</span>
+            <a class="brand" aria-label="RePoint – Начало" asp-area="" asp-controller="Home" asp-action="Index">
+                <img width="40" height="40" src="~/images/repoint.png" alt="" asp-append-version="true" /><span>RePoint</span>
             </a>
             <div class="nav-links">
+                <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(home ? "page" : null)">Начало</a>
                 <a asp-area="" asp-controller="Points" asp-action="Index" aria-current="@(controller == "Points" ? "page" : null)">Пунктове</a>
                 <a asp-area="" asp-controller="Materials" asp-action="Index" aria-current="@(controller == "Materials" ? "page" : null)">Материали</a>
                 <a asp-area="" asp-controller="Campaigns" asp-action="Index" aria-current="@(controller == "Campaigns" ? "page" : null)">Кампании</a>
                 @if (signedIn)
                 {
-                    <a asp-area="" asp-controller="Requests" asp-action="Index" aria-current="@(controller == "Requests" ? "page" : null)">Моите заявки</a>
+                    <a asp-area="" asp-controller="Requests" asp-action="Index" aria-current="@(controller == "Requests" ? "page" : null)" aria-label="Моите заявки"><span>Моите заявки</span><span class="short-label">Заявки</span></a>
                 }
             </div>
             <div class="nav-account">
                 @if (signedIn)
                 {
-                    <a asp-area="Identity" asp-page="/Account/Manage/Profile" aria-current="@(identityPage == "/Account/Manage/Profile" ? "page" : null)">Профил</a>
+                    <a asp-area="Identity" asp-page="/Account/Manage/Profile" aria-current="@(identityPage == "/Account/Manage/Profile" ? "page" : null)"><span class="icon icon-person" aria-hidden="true"></span>Профил</a>
                     <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
                         <button type="submit" class="nav-button">Изход</button>
                     </form>
                 }
                 else
                 {
-                    <a asp-area="Identity" asp-page="/Account/Login" aria-current="@(identityPage == "/Account/Login" ? "page" : null)">Вход</a>
+                    <a asp-area="Identity" asp-page="/Account/Login" aria-current="@(identityPage == "/Account/Login" ? "page" : null)"><span class="icon icon-person" aria-hidden="true"></span>Вход</a>
                     <a class="btn nav-cta" asp-area="Identity" asp-page="/Account/Register" aria-current="@(identityPage == "/Account/Register" ? "page" : null)">Регистрация</a>
                 }
             </div>
         </nav>
     </header>
-    <main class="container content" id="main-content" tabindex="-1">
+    <main class="container content @(home ? "home" : null)" id="main-content" tabindex="-1">
         @if (TempData["Notice"] is string msg)
         {
-            <p role="status" class="notice">@msg</p>
+            <p role="status" class="notice"><span class="icon icon-success" aria-hidden="true"></span>@msg</p>
         }
         @RenderBody()
     </main>

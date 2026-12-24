@@ -57,11 +57,27 @@ public class RequestsController(HandoverService handovers) : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(HandoverCreateViewModel model, CancellationToken ct)
+    public async Task<IActionResult> Create(HandoverCreateViewModel model, [FromForm] bool refreshMaterials, CancellationToken ct)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
             return Challenge();
+
+        if (refreshMaterials)
+        {
+            // Changing the point without JavaScript must never submit a handover.
+            ModelState.Remove(nameof(model.MaterialId));
+            ModelState.ClearValidationState(nameof(model.EstimatedKg));
+            model.MaterialId = 0;
+            await LoadOptionsAsync(model, ct);
+            if (!model.Points.Any(p => p.Value == FormatId(model.CollectionPointId)))
+            {
+                ModelState.Remove(nameof(model.CollectionPointId));
+                ModelState.AddModelError(nameof(model.CollectionPointId), "Избери активен пункт.");
+            }
+
+            return View(model);
+        }
 
         if (ModelState.IsValid)
         {

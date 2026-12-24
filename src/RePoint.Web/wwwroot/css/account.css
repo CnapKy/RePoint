@@ -1,128 +1,100 @@
 .account-layout {
-    display: grid;
     width: min(100%, 980px);
-    grid-template-columns: minmax(0, 1.24fr) minmax(0, .86fr);
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
     gap: clamp(.85rem, 3vw, 1.35rem);
     align-items: stretch;
-    margin-inline: auto;
 }
 
-.account-layout .account-card,
-.account-layout .account-aside {
+.account-card, .account-aside {
     min-width: 0;
-    border-radius: clamp(1.25rem, 4vw, 2rem);
-    padding: clamp(1.25rem, 4.5vw, 3.1rem);
+    padding: clamp(1.35rem, 3.65vw, 2.8rem);
 }
 
-.account-layout .account-card {
-    border: 1px solid #e6dfce;
-    background: #fffdf6;
-    box-shadow: 0 15px 40px rgb(34 51 35 / 7%);
-}
-
-.account-layout .account-card h1 {
-    font-size: clamp(1.9rem, 5vw, 3.2rem);
-    letter-spacing: -.045em;
-}
-
-.account-layout .account-card > p {
-    max-width: 40ch;
-    margin-block: .7rem 1.7rem;
-}
-
-.account-layout .account-card form + p {
+.account-card { box-shadow: var(--shadow); }
+.account-card > p { max-width: 40ch; margin-block: .7rem 1.5rem; }
+.account-card form + p {
     max-width: none;
     margin-block: 1.4rem 0;
-    border-top: 1px solid #e7e2d4;
+    border-top: 1px solid var(--line);
     padding-top: 1.15rem;
     font-size: .94rem;
 }
-
-.account-layout .account-card form + p a {
-    font-weight: 700;
-}
-
-.account-layout .account-card .form-field > input {
-    min-height: 48px;
-    border-color: #b7c3ad;
-    border-radius: .75rem;
-    background: #fffefa;
-}
-
-.account-layout .account-submit {
-    width: 100%;
-    min-height: 48px;
-    border-radius: .75rem;
-}
-
-.account-layout .account-details {
+.account-card form + p a { font-weight: 720; }
+.account-card .account-submit { width: 100%; }
+.account-card .account-details {
     margin-block: 1.3rem 1.65rem;
-    border: 1px solid #e8dfcd;
-    border-radius: .85rem;
     padding: 1rem 1.1rem;
-    background: #f6f1e4;
+    border-radius: .85rem;
+    background: var(--pale);
 }
+.account-details dd { font-weight: 650; }
 
-.account-layout .account-details dd {
-    font-weight: 650;
+.password-field { position: relative; }
+.password-field input { padding-right: 3.1rem; }
+.password-field input::-ms-reveal { display: none; }
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--forest);
 }
+.password-toggle:hover { background: var(--pale); }
+.password-toggle .icon { --icon: url("../icons/eye.svg"); }
+.password-toggle[aria-pressed="true"] .icon { --icon: url("../icons/eye-slash.svg"); }
 
-.account-layout .account-aside {
+.account-aside {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    border: 1px solid #1d4231;
-    color: #f7f5eb;
-    background:
-        radial-gradient(ellipse at 87% -12%, rgb(200 233 125 / 20%) 0%, transparent 58%),
-        linear-gradient(145deg, #1d4431, #102c21 72%);
+    padding-top: clamp(205px, 26vw, 345px);
+    color: var(--ink);
 }
 
-.account-layout .account-aside h2 {
-    margin-bottom: .65rem;
-    color: #f7f5eb;
-    font-size: clamp(1.65rem, 3.2vw, 2.45rem);
-    letter-spacing: -.035em;
+.account-aside::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: calc(100% - 13rem);
+    min-height: 190px;
+    background: url("../images/recycling-city.webp") 72% center / cover no-repeat;
+    mask-image: linear-gradient(black 68%, transparent);
 }
 
-.account-layout .account-aside p {
-    max-width: 31ch;
-    color: #e2ebdb;
-}
-
-.account-layout .account-aside .account-resource {
-    display: flex;
+.account-aside h2 { font-size: clamp(1.55rem, 2.9vw, 2rem); }
+.account-aside p { max-width: 36ch; color: var(--muted); }
+.account-aside .account-resource {
+    display: inline-flex;
     width: fit-content;
     min-height: 44px;
     align-items: center;
-    margin-top: 1.5rem;
-    border-radius: .75rem;
-    padding: .6rem .9rem;
-    background: #def49e;
-    color: #102c21;
+    gap: .6rem;
+    margin-top: .9rem;
     text-decoration: none;
 }
-
-.account-layout .account-aside .account-resource:hover {
-    background: #edf9c3;
+.account-resource::after {
+    content: "";
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    background: currentColor;
+    mask: url("../icons/arrow-right.svg") center / contain no-repeat;
 }
-
-.account-layout .account-aside .account-resource:focus-visible {
-    outline-color: #f5efdc;
-}
+.account-resource:hover { text-decoration: underline; }
 
 @media (max-width: 760px) {
-    .account-layout {
-        grid-template-columns: minmax(0, 1fr);
-        max-width: 520px;
-    }
-
-    .account-layout .account-card,
-    .account-layout .account-aside {
-        padding: clamp(1rem, 5vw, 2rem);
-    }
-
-    .account-layout .account-aside .account-resource {
-        margin-top: 1rem;
-    }
+    .account-layout { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+    .account-layout .account-card, .account-layout .account-aside { padding: clamp(1rem, 5vw, 2rem); }
+    .account-aside::before { display: none; }
 }

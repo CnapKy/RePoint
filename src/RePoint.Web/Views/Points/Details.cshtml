@@ -9,7 +9,7 @@
 
 <section class="catalog-page catalog-point" aria-labelledby="catalog-title">
     <a class="back-link" asp-action="Index" asp-route-city="@Model.CityFilter" asp-route-materialId="@Model.MaterialFilter">
-        <span aria-hidden="true">←</span> @(hasFilters ? "Към резултатите" : "Всички пунктове")
+        <span class="icon icon-back" aria-hidden="true"></span> @(hasFilters ? "Към резултатите" : "Всички пунктове")
     </a>
     <header class="catalog-heading">
         <h1 id="catalog-title">@point.Name</h1>
@@ -42,7 +42,7 @@
                     }
                 </ul>
                 <a class="btn" asp-controller="Requests" asp-action="Create" asp-route-pointId="@point.Id" asp-route-materialId="@Model.PreferredMaterialId">
-                    Създай заявка <span aria-hidden="true">↗</span>
+                    Създай заявка <span class="icon icon-arrow" aria-hidden="true"></span>
                 </a>
             }
         </section>
