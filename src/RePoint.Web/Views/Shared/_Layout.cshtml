@@ -35,7 +35,7 @@
                 <a asp-area="" asp-controller="Campaigns" asp-action="Index" aria-current="@(controller == "Campaigns" ? "page" : null)">Кампании</a>
                 @if (signedIn)
                 {
-                    <a asp-area="" asp-controller="Requests" asp-action="Index" aria-current="@(controller == "Requests" ? "page" : null)">Моите заявки</a>
+                    <a asp-area="" asp-controller="Requests" asp-action="Index" aria-current="@(controller == "Requests" ? "page" : null)" aria-label="Моите заявки"><span>Моите заявки</span><span class="short-label">Заявки</span></a>
                 }
             </div>
             <div class="nav-account">

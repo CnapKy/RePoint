@@ -4,17 +4,40 @@ if (handoverForm) {
     const point = handoverForm.querySelector("#CollectionPointId");
     const material = handoverForm.querySelector("#MaterialId");
     const status = handoverForm.querySelector("#material-status");
-    const validation = handoverForm.querySelector("#material-validation");
-    const submit = handoverForm.querySelector('button[type="submit"]');
+    const submit = handoverForm.querySelector('.request-submit button[type="submit"]');
     const quantity = handoverForm.querySelector("#EstimatedKg");
     const retry = handoverForm.querySelector("#retry-materials");
     const submissionStatus = handoverForm.querySelector("#submission-status");
+    const review = document.querySelector("#request-review");
+    const reviewPoint = review.querySelector("#review-point");
+    const reviewMaterial = review.querySelector("#review-material");
+    const reviewWeight = review.querySelector("#review-weight");
+    const weightFormat = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 3 });
     let pendingRequest;
     let submitting = false;
 
+    function updateReview() {
+        reviewPoint.textContent = point.value ? point.selectedOptions[0].text : "Избери пункт";
+        reviewMaterial.textContent = material.value && !material.disabled ? material.selectedOptions[0].text : "Избери материал";
+        reviewWeight.textContent = quantity.validity.valid && quantity.value
+            ? weightFormat.format(Number(quantity.value.replace(",", "."))) + " кг"
+            : "Въведи количество";
+        review.hidden = false;
+    }
+
+    function clearError(field) {
+        field.classList.remove("input-validation-error");
+        field.removeAttribute("aria-invalid");
+        field.closest(".form-field").querySelector(".validation").textContent = "";
+    }
+
     function validateQuantity() {
         quantity.setCustomValidity("");
-        if (quantity.value && !quantity.validity.patternMismatch) {
+        if (quantity.validity.valueMissing) {
+            quantity.setCustomValidity("Въведи количество в килограми.");
+        } else if (quantity.validity.patternMismatch) {
+            quantity.setCustomValidity("Използвай число с до три знака след запетаята или точката.");
+        } else {
             const kilograms = Number(quantity.value.replace(",", "."));
             if (kilograms < 0.001 || kilograms > 500) {
                 quantity.setCustomValidity("Въведи количество между 0,001 и 500 кг.");
@@ -22,21 +45,29 @@ if (handoverForm) {
         }
     }
 
-    quantity.addEventListener("input", validateQuantity);
+    quantity.addEventListener("input", () => {
+        clearError(quantity);
+        validateQuantity();
+        updateReview();
+    });
+    material.addEventListener("change", () => {
+        clearError(material);
+        updateReview();
+    });
     validateQuantity();
 
     function setMaterialsAvailable(available) {
         material.disabled = !available;
         submit.disabled = !available || submitting;
+        updateReview();
     }
 
     async function refreshMaterials() {
         pendingRequest?.abort();
         const previousMaterial = material.value;
         material.replaceChildren(new Option("Избери материал", ""));
-        material.classList.remove("input-validation-error");
-        material.removeAttribute("aria-invalid");
-        validation.textContent = "";
+        clearError(point);
+        clearError(material);
         retry.hidden = true;
         setMaterialsAvailable(false);
 
@@ -94,5 +125,7 @@ if (handoverForm) {
         submitting = false;
         submit.disabled = material.disabled;
         submissionStatus.textContent = "";
+        validateQuantity();
+        updateReview();
     });
 }

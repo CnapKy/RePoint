@@ -14,7 +14,7 @@
             <p>@Model.TotalCount @(Model.TotalCount == 1 ? "заявка" : "заявки")</p>
         }
     </div>
-    <a class="btn" asp-action="Create"><span aria-hidden="true">＋</span> Нова заявка</a>
+    <a class="btn" asp-action="Create"><span class="icon icon-plus" aria-hidden="true"></span> Нова заявка</a>
 </header>
 @if (Model.Requests.Count == 0)
 {
@@ -72,13 +72,13 @@ else
                 @if (Model.Page > 1)
                 {
                     <a class="btn btn-secondary" asp-action="Index" asp-route-pageNumber="@(Model.Page - 1)" rel="prev">
-                        <span aria-hidden="true">←</span> Предишна
+                        <span class="icon icon-back" aria-hidden="true"></span> Предишна
                     </a>
                 }
                 @if (Model.Page < Model.TotalPages)
                 {
                     <a class="btn btn-secondary" asp-action="Index" asp-route-pageNumber="@(Model.Page + 1)" rel="next">
-                        Следваща <span aria-hidden="true">→</span>
+                        Следваща <span class="icon icon-arrow" aria-hidden="true"></span>
                     </a>
                 }
             </div>

@@ -7,7 +7,7 @@
 }
 
 <header class="page-header request-page-header request-create-header">
-    <a class="back-link request-back-link" asp-action="Index"><span aria-hidden="true">←</span> Моите заявки</a>
+    <a class="back-link request-back-link" asp-action="Index"><span class="icon icon-back" aria-hidden="true"></span> Моите заявки</a>
     <h1>Нова заявка за предаване</h1>
     <p>Избери пункт, приеман материал и приблизително количество.</p>
 </header>
@@ -20,6 +20,10 @@
             <select asp-for="CollectionPointId" aria-invalid="@(ViewData.ModelState.GetFieldValidationState("CollectionPointId") == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "true" : null)" asp-items="Model.Points" required aria-describedby="point-validation">
                 <option value="">Избери пункт</option>
             </select>
+            <noscript>
+                <p class="field-hint">След избор на пункт зареди материалите, които приема.</p>
+                <button type="submit" class="btn btn-secondary" name="refreshMaterials" value="true" formnovalidate>Зареди материалите</button>
+            </noscript>
             <span id="point-validation" asp-validation-for="CollectionPointId" class="validation"></span>
         </div>
         <div class="form-field">
@@ -41,24 +45,30 @@
         <div class="form-field">
             <label asp-for="EstimatedKg">Приблизително количество в кг</label>
             <input asp-for="EstimatedKg" aria-invalid="@(ViewData.ModelState.GetFieldValidationState("EstimatedKg") == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "true" : null)" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,3})?" required
-                   value="@quantityValue"
+                   placeholder="Например 2,5" value="@quantityValue"
                    aria-describedby="quantity-hint quantity-validation" />
-            <span id="quantity-hint" class="field-hint">Между 0,001 и 500 кг. Използвай запетая или точка, например 12,345.</span>
+            <span id="quantity-hint" class="field-hint">От 0,001 до 500 кг. Можеш да използваш запетая или точка.</span>
             <span id="quantity-validation" asp-validation-for="EstimatedKg" class="validation"></span>
         </div>
-        <noscript>
-            <p class="field-hint">За да смениш пункта, отвори подробностите за него от каталога.</p>
-            <a class="text-link" asp-controller="Points" asp-action="Index">Към пунктовете</a>
-        </noscript>
         <div class="form-actions request-submit">
-            <button type="submit" class="btn">Изпрати заявка <span aria-hidden="true">↗</span></button>
+            <button type="submit" class="btn">Изпрати заявка <span class="icon icon-arrow" aria-hidden="true"></span></button>
             <span id="submission-status" class="field-hint" role="status"></span>
         </div>
     </form>
     <aside class="guide-panel request-guide">
-        <h2>След изпращане</h2>
-        <p>В „Моите заявки“ ще видиш записа със статус „Подадена“.</p>
-        <p>Количеството остава приблизително до потвърждение на предаването.</p>
+        <div id="request-review" hidden>
+            <h2><span class="icon icon-clipboard" aria-hidden="true"></span> Твоята заявка</h2>
+            <dl class="details">
+                <dt>Пункт</dt>
+                <dd id="review-point"></dd>
+                <dt>Материал</dt>
+                <dd id="review-material"></dd>
+                <dt>Приблизително количество</dt>
+                <dd id="review-weight"></dd>
+            </dl>
+        </div>
+        <h3>След изпращане</h3>
+        <p>В „Моите заявки“ ще видиш заявката със статус „Подадена“. Количеството остава приблизително до потвърждение на предаването.</p>
     </aside>
 </div>
 

@@ -102,6 +102,7 @@ button:disabled, select:disabled { cursor: not-allowed; }
 .nav-links, .nav-account { gap: clamp(.85rem, 2.5vw, 2.25rem); }
 .nav-account { gap: 1.35rem; }
 .nav-account form { margin: 0; }
+.nav-links .short-label { display: none; }
 .nav-links a, .nav-account a:not(.btn), .nav-button {
     display: inline-flex;
     align-items: center;
@@ -441,10 +442,16 @@ input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; m
     .nav-account .nav-cta { font-size: .82rem; padding: .5rem .85rem; }
 }
 
+@media (max-width: 420px) {
+    .nav-links:has(a:nth-child(5)) { justify-content: space-between; column-gap: .5rem; }
+    .nav-links a span:first-child { display: none; }
+    .nav-links .short-label { display: inline; }
+}
+
 @media (max-width: 365px) {
     :root { --gutter: 12px; }
     .nav-links a { font-size: .75rem; }
-    .nav-links:has(a:nth-child(5)) { column-gap: .65rem; }
+    .nav-links:has(a:nth-child(5)) { column-gap: .4rem; }
     .nav-account .nav-cta { padding-inline: .62rem; }
     .brand img { width: 30px; height: 30px; }
     .nav-account { gap: .5rem; }

@@ -13,7 +13,7 @@ public sealed class HandoverServiceTests
     [InlineData("1.2345")]
     public async Task SubmitRejectsInvalidWeightBeforeWriting(string kilograms)
     {
-        var repository = new RepositoryStub();
+        var repository = new HandoverRepositoryStub();
         var service = new HandoverService(repository, new HandoverPolicy());
 
         var result = await service.SubmitAsync("owner", 1, 2,
@@ -28,7 +28,7 @@ public sealed class HandoverServiceTests
     [InlineData(false, SubmitHandoverResult.MaterialUnavailable)]
     public async Task SubmitMapsTheAtomicWriteResult(bool available, SubmitHandoverResult expected)
     {
-        var repository = new RepositoryStub { MaterialAvailable = available };
+        var repository = new HandoverRepositoryStub { MaterialAvailable = available };
         var service = new HandoverService(repository, new HandoverPolicy());
 
         var result = await service.SubmitAsync("owner", 1, 2, 1.234m, CancellationToken.None);
@@ -49,7 +49,7 @@ public sealed class HandoverServiceTests
     public async Task HistoryBoundsThePageAndPassesTheOwnerToBothQueries(
         int count, int requestedPage, int page, int totalPages, int offset)
     {
-        var repository = new RepositoryStub { Count = count };
+        var repository = new HandoverRepositoryStub { Count = count };
         var service = new HandoverService(repository, new HandoverPolicy());
 
         var history = await service.GetHistoryAsync("owner", requestedPage, CancellationToken.None);
@@ -57,39 +57,5 @@ public sealed class HandoverServiceTests
         Assert.Equal("owner", repository.CountUserId);
         Assert.Equal(("owner", offset, 12), repository.ListCall);
         Assert.Equal((page, totalPages, count), (history.Page, history.TotalPages, history.TotalCount));
-    }
-
-    private sealed class RepositoryStub : IHandoverRepository
-    {
-        public int Count { get; init; }
-        public bool MaterialAvailable { get; init; }
-        public string? CountUserId { get; private set; }
-        public (string UserId, int Offset, int Limit) ListCall { get; private set; }
-        public HandoverRequest? SubmittedRequest { get; private set; }
-
-        public Task<int> CountForUserAsync(string userId, CancellationToken ct)
-        {
-            CountUserId = userId;
-            return Task.FromResult(Count);
-        }
-
-        public Task<IReadOnlyList<HandoverRequest>> ListForUserAsync(
-            string userId, int offset, int limit, CancellationToken ct)
-        {
-            ListCall = (userId, offset, limit);
-            return Task.FromResult<IReadOnlyList<HandoverRequest>>([]);
-        }
-
-        public Task<bool> TryAddAsync(HandoverRequest request, CancellationToken ct)
-        {
-            SubmittedRequest = request;
-            return Task.FromResult(MaterialAvailable);
-        }
-
-        public Task<IReadOnlyList<CatalogOption>> ListActivePointsAsync(CancellationToken ct)
-            => throw new NotSupportedException();
-
-        public Task<IReadOnlyList<CatalogOption>> ListAcceptedMaterialsAsync(int pointId, CancellationToken ct)
-            => throw new NotSupportedException();
     }
 }
