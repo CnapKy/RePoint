@@ -5,10 +5,10 @@ using RePoint.Data.Entities;
 
 namespace RePoint.Data;
 
-public sealed class AccountStore(
+internal sealed class AccountStore(
     ApplicationDbContext db,
     UserManager<ApplicationUser> users,
-    RoleManager<IdentityRole> roles)
+    RoleManager<IdentityRole> roles) : IAccountStore
 {
     public Task<bool> RoleExistsAsync(string role) => roles.RoleExistsAsync(role);
 
