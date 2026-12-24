@@ -1,0 +1,40 @@
+@model RePoint.Data.MaterialCatalogItem
+@{
+    var illustration = Model.Code switch
+    {
+        "PAPER" => "paper",
+        "PLASTIC" => "plastic",
+        "GLASS" => "glass",
+        "METAL" => "metal",
+        "BATTERY" => "battery",
+        _ => "leaves"
+    };
+    var catalog = ViewContext.RouteData.Values["controller"]?.ToString() == "Materials";
+}
+<article class="material-card material-@illustration">
+    <img src="~/images/@(illustration).webp" asp-append-version="true" width="100" height="100" alt="" />
+    @if (catalog)
+    {
+        <h2>@Model.Name</h2>
+    }
+    else
+    {
+        <h3>@Model.Name</h3>
+    }
+    @if (catalog && !string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p>@Model.Description</p>
+    }
+    @if (Model.ActivePointCount > 0)
+    {
+        <a class="material-link" asp-controller="Points" asp-action="Index" asp-route-materialId="@Model.Id"
+           aria-label="Пунктове за @Model.Name">
+            @(Model.ActivePointCount == 1 ? "1 пункт" : $"{Model.ActivePointCount} пункта")
+            <span class="icon icon-external" aria-hidden="true"></span>
+        </a>
+    }
+    else
+    {
+        <p class="material-none">Няма активни пунктове</p>
+    }
+</article>

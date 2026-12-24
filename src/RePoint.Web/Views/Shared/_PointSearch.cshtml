@@ -1,0 +1,39 @@
+@model PointSearchViewModel
+<form method="get" class="point-search" asp-controller="Points" asp-action="Index" role="search" aria-label="Търсене на пункт">
+    <div class="search-field">
+        <span class="icon icon-pin" aria-hidden="true"></span>
+        <label for="point-city">Град</label>
+        <input id="point-city" name="city" value="@Model.City" placeholder="Въведи град"
+               autocomplete="address-level2" list="active-cities" maxlength="@PointSearchViewModel.CityMaxLength"
+               aria-invalid="@(Model.CityError is not null ? "true" : null)"
+               aria-describedby="@(Model.CityError is not null ? "point-city-error" : null)" />
+        <datalist id="active-cities">
+            @foreach (var city in Model.Cities)
+            {
+                <option value="@city"></option>
+            }
+        </datalist>
+        @if (Model.CityError is not null)
+        {
+            <p id="point-city-error" class="validation">@Model.CityError</p>
+        }
+    </div>
+    <div class="search-field">
+        <span class="icon icon-layers" aria-hidden="true"></span>
+        <label for="point-material">Материал</label>
+        <select id="point-material" name="materialId"
+                aria-invalid="@(Model.MaterialError is not null ? "true" : null)"
+                aria-describedby="@(Model.MaterialError is not null ? "point-material-error" : null)">
+            <option value="">Всички материали</option>
+            @foreach (var item in Model.Materials)
+            {
+                <option value="@item.Id" selected="@(item.Id == Model.MaterialId)">@item.Name</option>
+            }
+        </select>
+        @if (Model.MaterialError is not null)
+        {
+            <p id="point-material-error" class="validation">@Model.MaterialError</p>
+        }
+    </div>
+    <button class="btn" type="submit"><span class="icon icon-search" aria-hidden="true"></span>Търси</button>
+</form>

@@ -1,42 +1,50 @@
 @model HomeViewModel
 @{
-    ViewData["Title"] = "Начало";
+    ViewData["Title"] = "Разделно събиране на отпадъци";
+    var materials = Model.Search.Materials.OrderBy(item => item.Id).Take(5);
 }
 
 <section class="hero" aria-labelledby="home-title">
-    <div class="hero-copy">
-        <h1 id="home-title">Разделно предаване <span>на отпадъци</span></h1>
-        <p>Намери къде да предадеш отпадъците си. Избери материал и запази заявката си онлайн.</p>
-        <div class="actions">
-            <a class="btn btn-on-dark" asp-controller="Points" asp-action="Index">
-                Намери пункт <span aria-hidden="true">↗</span>
-            </a>
-            <a class="btn btn-ghost" asp-controller="Requests" asp-action="Create">Нова заявка</a>
-        </div>
-    </div>
     <div class="hero-visual" aria-hidden="true">
-        <img src="~/images/repoint-cardboard.jpg" asp-append-version="true" alt="" fetchpriority="high" />
+        <img src="~/images/recycling-city.webp" asp-append-version="true" width="1536" height="1024" alt="" fetchpriority="high" />
     </div>
+    <div class="hero-copy">
+        <h1 id="home-title">Намери пункт за <span>рециклиране</span></h1>
+        <p>Открий къде приемат твоя материал и подай заявка за предаване онлайн.</p>
+    </div>
+    <partial name="_PointSearch" model="Model.Search" />
 </section>
-<section class="stats" aria-label="Демонстрационни данни">
-    <a asp-controller="Points" asp-action="Index">
-        <strong>@Model.ActivePoints</strong>
-        <span>Демо пункта</span><span class="stats-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a asp-controller="Materials" asp-action="Index">
-        <strong>@Model.MaterialTypes</strong>
-        <span>Вида материали</span><span class="stats-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a asp-controller="Campaigns" asp-action="Index">
-        <strong>@Model.Campaigns</strong>
-        <span>Кампании</span><span class="stats-arrow" aria-hidden="true">↗</span>
-    </a>
+
+@if (Model.Search.Materials.Count > 0)
+{
+    <section class="home-materials" aria-labelledby="materials-title">
+        <header class="section-title">
+            <h2 id="materials-title">Какво искаш да предадеш?</h2>
+            <a asp-controller="Materials" asp-action="Index">Всички материали <span class="icon icon-arrow" aria-hidden="true"></span></a>
+        </header>
+        <div class="material-grid">
+            @foreach (var item in materials)
+            {
+                <partial name="_MaterialCard" model="item" />
+            }
+        </div>
+    </section>
+}
+
+<section class="how" aria-labelledby="how-title">
+    <div>
+        <h2 id="how-title">Как се подава заявка</h2>
+        <ol class="steps">
+            <li><a asp-controller="Materials" asp-action="Index">Избери материал</a> от каталога.</li>
+            <li><a asp-controller="Points" asp-action="Index">Намери пункт</a> и провери работното време.</li>
+            <li>Влез в профила си, въведи приблизителното тегло и изпрати заявката.</li>
+        </ol>
+        <a class="btn" asp-controller="Requests" asp-action="Create">Нова заявка <span class="icon icon-arrow" aria-hidden="true"></span></a>
+    </div>
+    <img src="~/images/repoint-cardboard.jpg" asp-append-version="true" alt="Предаване на картон за рециклиране" loading="lazy" />
 </section>
-<section class="section-block" aria-labelledby="how-title">
-    <h2 id="how-title">Как се подава заявка</h2>
-    <ol class="steps">
-        <li><div><h3>Избери материал</h3><p>Разгледай видовете отпадъци в каталога.</p></div></li>
-        <li><div><h3>Намери пункт</h3><p>Филтрирай по град и материал и провери работното време.</p></div></li>
-        <li><div><h3>Подай заявка</h3><p>Влез в профила си, въведи приблизително количество и виж статуса в „Моите заявки“.</p></div></li>
-    </ol>
-</section>
+<nav class="catalog-summary" aria-label="Демонстрационни данни">
+    <a asp-controller="Points" asp-action="Index">Демо пунктове (@Model.ActivePoints)</a>
+    <a asp-controller="Materials" asp-action="Index">Материали (@Model.Search.Materials.Count)</a>
+    <a asp-controller="Campaigns" asp-action="Index">Кампании (@Model.Campaigns)</a>
+</nav>

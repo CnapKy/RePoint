@@ -1,3 +1,4 @@
+using RePoint.Data;
 using RePoint.Data.Entities;
 namespace RePoint.Web.ViewModels;
 public class PointSearchViewModel
@@ -9,7 +10,8 @@ public class PointSearchViewModel
     public string? CityError { get; set; }
     public string? MaterialError { get; set; }
     public IReadOnlyList<CollectionPoint> Points { get; set; } = Array.Empty<CollectionPoint>();
-    public IReadOnlyList<Material> Materials { get; set; } = Array.Empty<Material>();
+    public IReadOnlyList<MaterialCatalogItem> Materials { get; init; } = [];
+    public IReadOnlyList<string> Cities { get; init; } = [];
 
     public bool HasErrors => CityError is not null || MaterialError is not null;
     public bool HasFilters => !string.IsNullOrEmpty(City) || MaterialId.HasValue || HasErrors;

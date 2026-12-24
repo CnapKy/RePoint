@@ -8,8 +8,9 @@ public sealed class CatalogRepository(ApplicationDbContext db)
     public Task<int> CountActivePointsAsync(CancellationToken ct)
         => db.CollectionPoints.CountAsync(point => point.IsActive, ct);
 
-    public Task<int> CountMaterialsAsync(CancellationToken ct)
-        => db.Materials.CountAsync(ct);
+    public async Task<IReadOnlyList<string>> ListActiveCitiesAsync(CancellationToken ct)
+        => await db.CollectionPoints.Where(point => point.IsActive)
+            .Select(point => point.City).Distinct().OrderBy(city => city).ToListAsync(ct);
 
     public Task<int> CountCampaignsAsync(CancellationToken ct)
         => db.Campaigns.CountAsync(ct);
@@ -17,12 +18,9 @@ public sealed class CatalogRepository(ApplicationDbContext db)
     public async Task<IReadOnlyList<Campaign>> ListCampaignsAsync(CancellationToken ct)
         => await db.Campaigns.AsNoTracking().OrderByDescending(campaign => campaign.StartsAtUtc).ToListAsync(ct);
 
-    public async Task<IReadOnlyList<Material>> ListMaterialsAsync(CancellationToken ct)
-        => await db.Materials.AsNoTracking().OrderBy(material => material.Name).ToListAsync(ct);
-
     public async Task<IReadOnlyList<MaterialCatalogItem>> ListMaterialCatalogAsync(CancellationToken ct)
         => await db.Materials.AsNoTracking().OrderBy(material => material.Name).ThenBy(material => material.Id)
-            .Select(material => new MaterialCatalogItem(material.Id, material.Name, material.Description,
+            .Select(material => new MaterialCatalogItem(material.Id, material.Code, material.Name, material.Description,
                 material.CollectionPoints.Count(link => link.IsAccepted && link.CollectionPoint.IsActive)))
             .ToListAsync(ct);
 

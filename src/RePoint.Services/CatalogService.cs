@@ -7,14 +7,13 @@ public sealed class CatalogService(CatalogRepository repository) : ICatalogServi
 {
     public async Task<CatalogTotals> GetTotalsAsync(CancellationToken ct)
         => new(await repository.CountActivePointsAsync(ct),
-            await repository.CountMaterialsAsync(ct),
             await repository.CountCampaignsAsync(ct));
 
     public Task<IReadOnlyList<Campaign>> GetCampaignsAsync(CancellationToken ct)
         => repository.ListCampaignsAsync(ct);
 
-    public Task<IReadOnlyList<Material>> GetMaterialsAsync(CancellationToken ct)
-        => repository.ListMaterialsAsync(ct);
+    public Task<IReadOnlyList<string>> GetActiveCitiesAsync(CancellationToken ct)
+        => repository.ListActiveCitiesAsync(ct);
 
     public Task<IReadOnlyList<MaterialCatalogItem>> GetMaterialCatalogAsync(CancellationToken ct)
         => repository.ListMaterialCatalogAsync(ct);

@@ -9,11 +9,12 @@ public class PointsController(ICatalogService catalog) : Controller
 {
     public async Task<IActionResult> Index(string? city, int? materialId, CancellationToken ct)
     {
-        var materials = await catalog.GetMaterialsAsync(ct);
+        var materials = await catalog.GetMaterialCatalogAsync(ct);
         var model = new PointSearchViewModel
         {
             City = city?.Trim(),
             MaterialId = materialId,
+            Cities = await catalog.GetActiveCitiesAsync(ct),
             Materials = materials
         };
 
