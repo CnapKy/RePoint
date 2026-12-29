@@ -57,6 +57,9 @@
 .point-location .icon, .point-hours .icon { color: var(--forest); }
 .point-location .card-meta { color: var(--forest); font-size: .93rem; }
 .point-hours { font-variant-numeric: tabular-nums; }
+.point-address { margin-top: -.55rem; font-size: .94rem; }
+.point-card:only-child { grid-column: 1 / -1; }
+.point-card:only-child .point-actions { justify-content: flex-start; gap: 1.5rem; }
 .point-card h3 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
 .point-actions {
     width: 100%;
