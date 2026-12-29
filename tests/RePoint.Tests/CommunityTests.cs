@@ -163,5 +163,30 @@ public sealed class CommunityTests : IDisposable
         Assert.Equal("Сгъни и предай", (await management.GuideAsync(ct)).Single(r => r.Id == carton.Id).Tip);
     }
 
+    [Fact]
+    public async Task CatalogMatchesObjectsAndRanksOtherLocationsWithTheSameMaterial()
+    {
+        var service = new CatalogService(new CatalogRepository(db));
+        Assert.Contains("Стъклен буркан", await service.SuggestionsAsync(ct));
+        Assert.Equal(2, Assert.Single(await service.SearchPointsAsync(" буркан ", null, ct)).Id);
+        Assert.Empty(await service.SearchPointsAsync("буркан", 1, ct));
+        Assert.Equal(2, (await service.GetTotalsAsync(ct)).ActivePoints);
+        Assert.Equal(5, (await service.GetMaterialCatalogAsync(ct)).Count);
+        Assert.Single(await service.GetActiveCitiesAsync(ct));
+        Assert.Empty(await service.GetCampaignsAsync(ct));
+        var home = await service.GetPointAsync(1, ct);
+        Assert.NotNull(home);
+        Assert.Empty(await service.NearbyAsync(home, null, ct));
+        var importer = new DirectoryImport(db);
+        await importer.ImportSofiaAsync([
+            new DirectoryNode(11, 42.7m, 23.3m, ["glass_bottles", "paper"]),
+            new DirectoryNode(12, 42.701m, 23.3m, ["glass_bottles"]),
+            new DirectoryNode(13, 42.702m, 23.3m, ["glass_bottles", "paper"])
+        ], DateTime.UtcNow, ct);
+        var origin = (await service.SearchPointsAsync("№11", null, ct)).Single();
+        Assert.Equal("osm:12", (await service.NearbyAsync(origin, null, ct)).First().SourceKey);
+        Assert.Equal("osm:13", Assert.Single(await service.NearbyAsync(origin, 1, ct)).SourceKey);
+    }
+
     public void Dispose() => db.Dispose();
 }

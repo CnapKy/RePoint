@@ -90,3 +90,16 @@
         </div>
     }
 </section>
+@if (Model.Nearby.Count > 0)
+{
+    <section class="nearby">
+        <h2>Други локации наблизо</h2>
+        <p>Приемат поне един от същите материали.</p>
+        @foreach (var alternative in Model.Nearby)
+        {
+            <a class="near-row" asp-action="Details" asp-route-id="@alternative.Id" asp-route-materialId="@Model.PreferredMaterialId">
+                @alternative.Name · @alternative.City
+            </a>
+        }
+    </section>
+}

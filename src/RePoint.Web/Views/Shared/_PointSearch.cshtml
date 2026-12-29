@@ -2,13 +2,13 @@
 <form method="get" class="point-search" asp-controller="Points" asp-action="Index" role="search" aria-label="Търсене на пункт">
     <div class="search-field">
         <span class="icon icon-pin" aria-hidden="true"></span>
-        <label for="point-city">Местоположение</label>
-        <input id="point-city" name="city" value="@Model.City" placeholder="Град, адрес или име"
+        <label for="point-city">Място или предмет</label>
+        <input id="point-city" name="city" value="@Model.City" placeholder="Град, адрес, бутилка…"
                autocomplete="address-level2" list="active-cities" maxlength="@PointSearchViewModel.CityMaxLength"
                aria-invalid="@(Model.CityError is not null ? "true" : null)"
                aria-describedby="@(Model.CityError is not null ? "point-city-error" : null)" />
         <datalist id="active-cities">
-            @foreach (var city in Model.Cities)
+            @foreach (var city in Model.Cities.Concat(Model.Suggestions).Distinct())
             {
                 <option value="@city"></option>
             }

@@ -15,6 +15,7 @@ public class PointsController(ICatalogService catalog) : Controller
             City = city?.Trim(),
             MaterialId = materialId,
             Cities = await catalog.GetActiveCitiesAsync(ct),
+            Suggestions = await catalog.SuggestionsAsync(ct),
             Materials = materials
         };
 
@@ -34,6 +35,10 @@ public class PointsController(ICatalogService catalog) : Controller
     public async Task<IActionResult> Details(int id, string? city, int? materialId, CancellationToken ct)
     {
         var point = await catalog.GetPointAsync(id, ct);
-        return point is null ? NotFound() : View(new PointDetailsViewModel(point, city, materialId));
+        if (point == null) return NotFound();
+        return View(new PointDetailsViewModel(point, city, materialId)
+        {
+            Nearby = await catalog.NearbyAsync(point, materialId, ct)
+        });
     }
 }

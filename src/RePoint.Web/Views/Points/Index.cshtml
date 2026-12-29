@@ -32,8 +32,8 @@
                     }
                     else if (selectedMaterial is not null && !string.IsNullOrEmpty(Model.City))
                     {
-                        <p>За „@selectedMaterial.Name“ има пунктове в други населени места.</p>
-                        <a class="btn" asp-action="Index" asp-route-materialId="@selectedMaterial.Id">Търси във всички градове</a>
+                        <p>Има пунктове за „@selectedMaterial.Name“ извън текущия резултат.</p>
+                        <a class="btn" asp-action="Index" asp-route-materialId="@selectedMaterial.Id">Търси само по материал</a>
                     }
                     else
                     {

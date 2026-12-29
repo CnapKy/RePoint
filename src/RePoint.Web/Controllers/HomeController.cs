@@ -15,7 +15,8 @@ public class HomeController(ICatalogService catalog) : Controller
             Search = new PointSearchViewModel
             {
                 Materials = await catalog.GetMaterialCatalogAsync(ct),
-                Cities = await catalog.GetActiveCitiesAsync(ct)
+                Cities = await catalog.GetActiveCitiesAsync(ct),
+                Suggestions = await catalog.SuggestionsAsync(ct)
             },
             Campaigns = totals.Campaigns
         });
