@@ -18,13 +18,15 @@ public sealed class HandoverService(IHandoverRepository repository, IHandoverPol
     }
 
     public async Task<SubmitHandoverResult> SubmitAsync(string userId, int pointId, int materialId, decimal estimatedKg,
-        CancellationToken ct)
+        CancellationToken ct, Guid? submissionId = null, string? note = null)
     {
         if (!policy.IsValidEstimate(estimatedKg))
             return SubmitHandoverResult.InvalidEstimate;
 
         var request = new HandoverRequest
         {
+            SubmissionId = submissionId ?? Guid.NewGuid(),
+            Note = note?.Trim(),
             UserId = userId,
             CollectionPointId = pointId,
             MaterialId = materialId,

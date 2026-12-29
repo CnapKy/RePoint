@@ -26,6 +26,22 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             new IdentityRole { Id = "repoint-role-administrator", Name = "Administrator", NormalizedName = "ADMINISTRATOR", ConcurrencyStamp = "repoint-role-administrator" }
         );
 
+        b.Entity<CollectionPoint>().HasIndex(p => p.SourceKey).IsUnique();
+        b.Entity<CollectionPoint>().HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(p => p.OperatorId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<CollectionPoint>().ToTable(t => t.HasCheckConstraint("CK_Point_Location",
+            "([Latitude] IS NULL AND [Longitude] IS NULL) OR ([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL AND [Latitude] BETWEEN -90 AND 90 AND [Longitude] BETWEEN -180 AND 180)"));
+        b.Entity<HandoverRequest>().HasIndex(r => new { r.UserId, r.SubmissionId }).IsUnique();
+        b.Entity<HandoverRequest>().Property(r => r.Status).IsConcurrencyToken();
+        b.Entity<Favorite>().HasKey(f => new { f.UserId, f.PointId });
+        b.Entity<Favorite>().HasOne<ApplicationUser>().WithMany().HasForeignKey(f => f.UserId);
+        b.Entity<Favorite>().HasOne(f => f.Point).WithMany().HasForeignKey(f => f.PointId);
+        b.Entity<Participation>().HasKey(f => new { f.UserId, f.CampaignId });
+        b.Entity<Participation>().HasOne<ApplicationUser>().WithMany().HasForeignKey(f => f.UserId);
+        b.Entity<Participation>().HasOne(f => f.Campaign).WithMany().HasForeignKey(f => f.CampaignId);
+        b.Entity<Notification>().HasIndex(n => new { n.UserId, n.CreatedAtUtc });
+        b.Entity<ActivityEntry>().HasIndex(a => a.OccurredUtc);
+
         b.Entity<Campaign>().ToTable(t => t.HasCheckConstraint("CK_Campaigns_Dates", "[EndsAtUtc] >= [StartsAtUtc]"));
         b.Entity<HandoverRequest>().ToTable(t => t.HasCheckConstraint(
             "CK_HandoverRequests_EstimatedKg", "[EstimatedKg] BETWEEN 0.001 AND 500"));

@@ -17,7 +17,7 @@ namespace RePoint.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -189,6 +189,34 @@ namespace RePoint.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("RePoint.Data.Entities.ActivityEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("OccurredUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OccurredUtc");
+
+                    b.ToTable("ActivityEntry");
+                });
+
             modelBuilder.Entity("RePoint.Data.Entities.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -306,12 +334,18 @@ namespace RePoint.Data.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<DateTime?>("CheckedUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDirectoryOnly")
                         .HasColumnType("bit");
 
                     b.Property<decimal?>("Latitude")
@@ -332,11 +366,28 @@ namespace RePoint.Data.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<string>("OperatorId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SourceKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("OperatorId");
+
+                    b.HasIndex("SourceKey")
+                        .IsUnique()
+                        .HasFilter("[SourceKey] IS NOT NULL");
 
                     b.HasIndex("City", "IsActive");
 
-                    b.ToTable("CollectionPoints");
+                    b.ToTable("CollectionPoints", t =>
+                        {
+                            t.HasCheckConstraint("CK_Point_Location", "([Latitude] IS NULL AND [Longitude] IS NULL) OR ([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL AND [Latitude] BETWEEN -90 AND 90 AND [Longitude] BETWEEN -180 AND 180)");
+                        });
 
                     b.HasData(
                         new
@@ -345,6 +396,7 @@ namespace RePoint.Data.Migrations
                             Address = "Демонстрационен адрес – не е реален пункт",
                             City = "София",
                             IsActive = true,
+                            IsDirectoryOnly = false,
                             Name = "Демо пункт – Център",
                             OpeningHours = "Пон–Пет 09:00–18:00"
                         },
@@ -354,6 +406,7 @@ namespace RePoint.Data.Migrations
                             Address = "Демонстрационен адрес – не е реален пункт",
                             City = "София",
                             IsActive = true,
+                            IsDirectoryOnly = false,
                             Name = "Демо пункт – Изток",
                             OpeningHours = "Пон–Съб 10:00–17:00"
                         });
@@ -394,6 +447,21 @@ namespace RePoint.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RePoint.Data.Entities.Favorite", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("PointId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "PointId");
+
+                    b.HasIndex("PointId");
+
+                    b.ToTable("Favorite");
+                });
+
             modelBuilder.Entity("RePoint.Data.Entities.HandoverRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -401,6 +469,9 @@ namespace RePoint.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CancelledUtc")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("CollectionPointId")
                         .HasColumnType("int");
@@ -412,10 +483,18 @@ namespace RePoint.Data.Migrations
                     b.Property<int>("MaterialId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Note")
+                        .HasMaxLength(350)
+                        .HasColumnType("nvarchar(350)");
+
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid?>("SubmissionId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("SubmittedAtUtc")
                         .HasColumnType("datetime2");
@@ -429,6 +508,10 @@ namespace RePoint.Data.Migrations
                     b.HasIndex("MaterialId");
 
                     b.HasIndex("CollectionPointId", "MaterialId");
+
+                    b.HasIndex("UserId", "SubmissionId")
+                        .IsUnique()
+                        .HasFilter("[SubmissionId] IS NOT NULL");
 
                     b.HasIndex("UserId", "SubmittedAtUtc");
 
@@ -571,9 +654,24 @@ namespace RePoint.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "CreatedAtUtc");
 
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("RePoint.Data.Entities.Participation", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "CampaignId");
+
+                    b.HasIndex("CampaignId");
+
+                    b.ToTable("Participation");
                 });
 
             modelBuilder.Entity("RePoint.Data.Entities.PointMaterial", b =>
@@ -681,6 +779,14 @@ namespace RePoint.Data.Migrations
                     b.Navigation("CollectionPoint");
                 });
 
+            modelBuilder.Entity("RePoint.Data.Entities.CollectionPoint", b =>
+                {
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OperatorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("RePoint.Data.Entities.ConfirmedDelivery", b =>
                 {
                     b.HasOne("RePoint.Data.Entities.HandoverRequest", "HandoverRequest")
@@ -698,6 +804,23 @@ namespace RePoint.Data.Migrations
                     b.Navigation("HandoverRequest");
 
                     b.Navigation("OperatorUser");
+                });
+
+            modelBuilder.Entity("RePoint.Data.Entities.Favorite", b =>
+                {
+                    b.HasOne("RePoint.Data.Entities.CollectionPoint", "Point")
+                        .WithMany()
+                        .HasForeignKey("PointId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Point");
                 });
 
             modelBuilder.Entity("RePoint.Data.Entities.HandoverRequest", b =>
@@ -758,6 +881,23 @@ namespace RePoint.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("RePoint.Data.Entities.Participation", b =>
+                {
+                    b.HasOne("RePoint.Data.Entities.Campaign", "Campaign")
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RePoint.Data.Entities.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Campaign");
                 });
 
             modelBuilder.Entity("RePoint.Data.Entities.PointMaterial", b =>

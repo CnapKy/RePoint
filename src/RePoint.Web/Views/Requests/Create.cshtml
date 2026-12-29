@@ -14,6 +14,7 @@
 <div class="request-layout">
     <form method="post" asp-action="Create" class="form-card panel request-form"
           data-handover-form data-materials-url="@Url.Action("Materials", "Requests")">
+        <input type="hidden" asp-for="SubmissionId" />
         <div asp-validation-summary="ModelOnly" class="validation"></div>
         <div class="form-field">
             <label asp-for="CollectionPointId">Пункт</label>
@@ -49,6 +50,12 @@
                    aria-describedby="quantity-hint quantity-validation" />
             <span id="quantity-hint" class="field-hint">От 0,001 до 500 кг. Можеш да използваш запетая или точка.</span>
             <span id="quantity-validation" asp-validation-for="EstimatedKg" class="validation"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Note">Бележка към пункта (по избор)</label>
+            <input asp-for="Note" maxlength="350" aria-describedby="note-hint" />
+            <small id="note-hint" class="field-hint">До 350 знака. Не включвай лични данни.</small>
+            <span asp-validation-for="Note" class="validation"></span>
         </div>
         <div class="form-actions request-submit">
             <button type="submit" class="btn">Изпрати заявка <span class="icon icon-arrow" aria-hidden="true"></span></button>

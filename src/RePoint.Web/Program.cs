@@ -30,6 +30,17 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
+if (args.Contains("--import-sofia"))
+{
+    using var scope = app.Services.CreateScope();
+    var path = Path.Combine(app.Environment.ContentRootPath, "sofia.json");
+    var nodes = System.Text.Json.JsonSerializer.Deserialize<DirectoryNode[]>(await File.ReadAllTextAsync(path),
+        System.Text.Json.JsonSerializerOptions.Web) ?? throw new InvalidDataException();
+    var imported = await scope.ServiceProvider.GetRequiredService<DirectoryImport>()
+        .ImportSofiaAsync(nodes, new DateTime(2026, 12, 29, 11, 22, 36, DateTimeKind.Utc), CancellationToken.None);
+    Console.WriteLine($"Променени записи: {imported}");
+    return;
+}
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error/500");
