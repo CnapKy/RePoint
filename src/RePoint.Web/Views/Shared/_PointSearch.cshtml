@@ -27,7 +27,7 @@
             <option value="">Всички материали</option>
             @foreach (var item in Model.Materials)
             {
-                <option value="@item.Id" selected="@(item.Id == Model.MaterialId)">@item.Name</option>
+                <option value="@item.Id" selected="@(item.Id == Model.MaterialId)">@item.Name@(item.ActivePointCount == 0 ? " (няма пунктове)" : "")</option>
             }
         </select>
         @if (Model.MaterialError is not null)
