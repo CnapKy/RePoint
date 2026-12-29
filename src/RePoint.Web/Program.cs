@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using RePoint.Web.Areas.Identity;
 using RePoint.Data;
@@ -25,6 +26,16 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
+});
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        HttpMethods.IsPost(context.Request.Method)
+            ? RateLimitPartition.GetFixedWindowLimiter(context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) })
+            : RateLimitPartition.GetNoLimiter("read"));
 });
 builder.Services.AddRePointServices();
 builder.Services.AddControllersWithViews();
@@ -68,10 +79,21 @@ app.UseStaticFiles(new StaticFileOptions
         c.Context.Request.Query.ContainsKey("v") ? "public,max-age=31536000,immutable" : "public,max-age=86400"
 });
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+var site = builder.Configuration["PublicOrigin"]?.TrimEnd('/');
+if (Uri.TryCreate(site, UriKind.Absolute, out var origin) && origin.Scheme == "https"
+    && origin.GetLeftPart(UriPartial.Authority) == site && origin.UserInfo.Length == 0)
+{
+    var pages = new[] { "/", "/Points", "/Materials", "/Campaigns", "/Guide", "/Home/Sources" };
+    var links = string.Concat(pages.Select(path => $"<url><loc>{site}{path}</loc></url>"));
+    app.MapGet("/sitemap.xml", () => Results.Text($"<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">{links}</urlset>", "application/xml"));
+    app.MapGet("/robots.txt", () => Results.Text($"User-agent: *\nDisallow: /Identity/\nDisallow: /Manage\nDisallow: /Desk\nDisallow: /Requests\nSitemap: {site}/sitemap.xml\n"));
+}
+else app.MapGet("/robots.txt", () => Results.Text("User-agent: *\nDisallow: /\n"));
 app.Run();
 
 public partial class Program { }

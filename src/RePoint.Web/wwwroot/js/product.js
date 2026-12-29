@@ -30,7 +30,12 @@ document.querySelectorAll("[data-filter]").forEach(input=>{
         timer=setTimeout(()=>{
             const query=input.value.toLocaleLowerCase("bg").trim();
             const items=[...document.querySelectorAll(input.dataset.filter)];
-            items.forEach(el=>el.hidden=!(el.textContent+" "+(el.dataset.tags||"")).toLocaleLowerCase("bg").includes(query));
+            items.forEach(el=>{
+                const period=document.getElementById("period")?.value;
+                const day=document.getElementById("day")?.value;
+                el.hidden=!(el.textContent+" "+(el.dataset.tags||"")).toLocaleLowerCase("bg").includes(query)
+                    || Boolean(period && period!==el.dataset.period) || Boolean(day && (day<el.dataset.start||day>el.dataset.end));
+            });
             const status=document.getElementById(input.getAttribute("aria-describedby"));
             if(status) status.textContent=items.some(el=>!el.hidden)?"":"Няма съвпадения. Опитай с друга дума.";
         },160);
@@ -48,3 +53,14 @@ document.querySelectorAll("form[data-confirm]").forEach(form=>{
         confirmDialog.showModal();
     });
 });
+
+const eventsList = document.querySelector(".campaign-cards");
+if(eventsList) {
+    ["period","day"].forEach(id=>document.getElementById(id).onchange=()=>
+        document.querySelector("[data-filter]").dispatchEvent(new Event("input")));
+    const order=document.getElementById("order");
+    order.onclick=()=>{
+        [...eventsList.children].reverse().forEach(item=>eventsList.append(item));
+        order.textContent=order.textContent.startsWith("Най-ранни")?"Най-нови първо":"Най-ранни първо";
+    };
+}

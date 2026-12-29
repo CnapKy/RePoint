@@ -18,17 +18,41 @@
     }
     else
     {
+        <div class="tools">
+            <label>Търси по град или заглавие<input type="search" data-filter=".campaign-cards article" aria-describedby="hits"></label>
+            <label>Период<select id="period"><option value="">Всички</option><option value="open">Актуални</option><option value="past">Архив</option></select></label>
+            <label>На дата<input type="date" id="day"></label>
+            <button type="button" id="order">Най-ранни първо</button>
+        </div>
+        <p role="status" id="hits"></p>
         <div class="cards campaign-cards">
             @foreach (var campaign in Model.Campaigns)
             {
-                <article class="card">
+                var past = campaign.EndsAtUtc < DateTime.UtcNow;
+                <article class="card" data-period="@(past ? "past" : "open")" data-start="@LocalTime.Day(campaign.StartsAtUtc)" data-end="@LocalTime.Day(campaign.EndsAtUtc)">
                     <p class="campaign-date">
-                        <time datetime="@campaign.StartsAtUtc.ToString("yyyy-MM-dd")">@campaign.StartsAtUtc.ToString("dd.MM.yyyy")</time>
+                        <time datetime="@LocalTime.Day(campaign.StartsAtUtc)">@LocalTime.Display(campaign.StartsAtUtc)</time>
                         –
-                        <time datetime="@campaign.EndsAtUtc.ToString("yyyy-MM-dd")">@campaign.EndsAtUtc.ToString("dd.MM.yyyy")</time>
+                        <time datetime="@LocalTime.Day(campaign.EndsAtUtc)">@LocalTime.Display(campaign.EndsAtUtc)</time>
                     </p>
                     <h2>@campaign.Title</h2>
                     <p class="muted">@campaign.Description</p>
+                    @if (campaign.CollectionPoint is { IsActive: true } point)
+                    { <a asp-controller="Points" asp-action="Details" asp-route-id="@point.Id">@point.City · @point.Name</a> }
+                    @if (past) { <p>Приключила</p> }
+                    else
+                    {
+                        <div class="actions">
+                            <a asp-action="Calendar" asp-route-id="@campaign.Id">Добави в календар</a>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <form asp-controller="Desk" asp-action="Participate" asp-route-id="@campaign.Id" method="post" data-confirm="Да промениш ли участието си в тази кампания?">
+                                    <button class="btn">Запиши се / отпиши се</button>
+                                </form>
+                            }
+                            else { <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/Campaigns">Вход за участие</a> }
+                        </div>
+                    }
                 </article>
             }
         </div>

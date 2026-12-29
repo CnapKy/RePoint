@@ -28,7 +28,7 @@
     @if (Model.ActivePointCount > 0)
     {
         <a class="material-link" asp-controller="Points" asp-action="Index" asp-route-materialId="@Model.Id"
-           aria-label="Пунктове за @Model.Name">
+           aria-label="@(Model.ActivePointCount == 1 ? "1 пункт" : $"{Model.ActivePointCount} пункта") за @Model.Name">
             @(Model.ActivePointCount == 1 ? "1 пункт" : $"{Model.ActivePointCount} пункта")
             <span class="icon icon-external" aria-hidden="true"></span>
         </a>

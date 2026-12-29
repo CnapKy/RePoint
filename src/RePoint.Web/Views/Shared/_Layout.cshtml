@@ -7,7 +7,7 @@
     var home = controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
 }
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="bg" itemscope itemtype="https://schema.org/WebSite">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,6 +19,7 @@
     <meta name="theme-color" content="#125844" />
     <link rel="icon" type="image/png" href="~/images/repoint.png" asp-append-version="true" />
     <link rel="preload" href="~/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <meta itemprop="name" content="RePoint" />
     <title>@ViewData["Title"] · RePoint</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
