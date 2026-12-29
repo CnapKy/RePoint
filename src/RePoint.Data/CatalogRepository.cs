@@ -28,7 +28,8 @@ public sealed class CatalogRepository(ApplicationDbContext db)
     {
         var query = db.CollectionPoints.AsNoTracking().Where(point => point.IsActive);
         if (!string.IsNullOrEmpty(city))
-            query = query.Where(point => point.City.Contains(city));
+            query = query.Where(point => point.City.Contains(city) || point.Name.Contains(city) ||
+                point.Address.Contains(city) || point.AcceptedMaterials.Any(m => m.IsAccepted && m.Material.Name.Contains(city)));
 
         if (materialId.HasValue)
             query = query.Where(point => point.AcceptedMaterials.Any(
@@ -36,8 +37,8 @@ public sealed class CatalogRepository(ApplicationDbContext db)
 
         return await query.Include(point => point.AcceptedMaterials.Where(link => link.IsAccepted))
             .ThenInclude(link => link.Material)
-            .OrderBy(point => point.City).ThenBy(point => point.Name).ThenBy(point => point.Id)
-            .ToListAsync(ct);
+            .OrderBy(point => point.IsDirectoryOnly).ThenBy(point => point.City).ThenBy(point => point.Name).ThenBy(point => point.Id)
+            .AsSplitQuery().ToListAsync(ct);
     }
 
     public Task<CollectionPoint?> FindActivePointAsync(int id, CancellationToken ct)

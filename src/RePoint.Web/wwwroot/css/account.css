@@ -68,7 +68,7 @@
     inset: 0 0 auto;
     height: calc(100% - 13rem);
     min-height: 190px;
-    background: url("../images/recycling-city.webp") 72% center / cover no-repeat;
+    background: url("../images/collection-640.webp") 72% center / cover no-repeat;
     mask-image: linear-gradient(black 68%, transparent);
 }
 

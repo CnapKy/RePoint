@@ -13,7 +13,7 @@
     </a>
     <header class="catalog-heading">
         <h1 id="catalog-title">@point.Name</h1>
-        <p>Демонстрационен пункт в @point.City.</p>
+        <p>@point.City · @(point.IsDirectoryOnly ? "Информационна локация" : point.Id <= 2 ? "Демонстрационен пункт" : "Пункт за предаване")</p>
     </header>
     <div class="detail-grid catalog-detail">
         <section class="panel detail-panel" aria-labelledby="point-info">
@@ -41,10 +41,37 @@
                         <li>@item.Material.Name</li>
                     }
                 </ul>
+                @if (point.IsDirectoryOnly)
+                {
+                    <p>Следвай обозначенията на място. За тази локация не се подават заявки.</p>
+                }
+                else
+                {
                 <a class="btn" asp-controller="Requests" asp-action="Create" asp-route-pointId="@point.Id" asp-route-materialId="@Model.PreferredMaterialId">
                     Създай заявка <span class="icon icon-arrow" aria-hidden="true"></span>
                 </a>
+                }
             }
         </section>
     </div>
+    @if (point.Latitude is decimal lat && point.Longitude is decimal lon)
+    {
+        var coords = FormattableString.Invariant($"{lat},{lon}");
+        <div class="explorer detail-map" data-explorer>
+            <div data-results>
+                <div data-point="@point.Id" data-name="@point.Name" data-lat="@coords.Split(',')[0]" data-lng="@coords.Split(',')[1]">
+                    <h2>Как да стигна?</h2>
+                    <p>@coords</p>
+                    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=@coords" rel="noreferrer">Навигация в Google Maps</a>
+                    <p><button class="text-link" type="button" data-locate hidden>Моето разстояние</button> <strong data-distance></strong></p>
+                    @if (point.SourceKey?.StartsWith("osm:") == true)
+                    {
+                        <p><a href="https://www.openstreetmap.org/node/@point.SourceKey.Substring(4)">OpenStreetMap</a> · справка от @point.CheckedUtc?.ToString("dd.MM.yyyy") г.</p>
+                    }
+                </div>
+                <p role="status" data-message></p>
+            </div>
+            <partial name="_Map" />
+        </div>
+    }
 </section>

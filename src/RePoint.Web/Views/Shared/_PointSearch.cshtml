@@ -2,8 +2,8 @@
 <form method="get" class="point-search" asp-controller="Points" asp-action="Index" role="search" aria-label="Търсене на пункт">
     <div class="search-field">
         <span class="icon icon-pin" aria-hidden="true"></span>
-        <label for="point-city">Град</label>
-        <input id="point-city" name="city" value="@Model.City" placeholder="Въведи град"
+        <label for="point-city">Местоположение</label>
+        <input id="point-city" name="city" value="@Model.City" placeholder="Град, адрес или име"
                autocomplete="address-level2" list="active-cities" maxlength="@PointSearchViewModel.CityMaxLength"
                aria-invalid="@(Model.CityError is not null ? "true" : null)"
                aria-describedby="@(Model.CityError is not null ? "point-city-error" : null)" />
@@ -35,5 +35,6 @@
             <p id="point-material-error" class="validation">@Model.MaterialError</p>
         }
     </div>
+    <button type="button" class="locate" data-locate aria-label="Използвай местоположението ми" title="Използвай местоположението ми" hidden><span class="icon icon-locate" aria-hidden="true"></span></button>
     <button class="btn" type="submit"><span class="icon icon-search" aria-hidden="true"></span>Търси</button>
 </form>

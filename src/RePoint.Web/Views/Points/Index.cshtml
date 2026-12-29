@@ -12,7 +12,7 @@
     </header>
     <partial name="_PointSearch" model="Model" />
     <div class="catalog-notes">
-        <p><span class="icon icon-info" aria-hidden="true"></span>Пунктовете са демонстрационни.</p>
+        <p><span class="icon icon-info" aria-hidden="true"></span>Информационните точки не приемат заявки.</p>
         @if (Model.HasFilters)
         {
             <a class="text-link" asp-action="Index">Изчисти филтрите</a>
@@ -49,15 +49,34 @@
         }
         else
         {
-            <section aria-labelledby="point-results">
+            <section aria-labelledby="point-results" data-explorer>
+                <div class="tools" hidden data-tools>
+                    <label>Подреди <select data-sort><option value="default">По подразбиране</option><option value="asc">Име А–Я</option><option value="desc">Име Я–А</option><option value="new">Най-нови</option><option value="near">Най-близки</option></select></label>
+                    <label><input type="checkbox" data-book /> Със заявка</label>
+                    <label><input type="checkbox" data-open /> Отворени сега</label>
+                    <label>До <select data-radius><option value="">Без ограничение</option><option value="1">1 км</option><option value="5">5 км</option><option value="20">20 км</option></select></label>
+                    <details><summary>Още материали</summary><div class="choices">
+                    @foreach (var material in Model.Materials) {
+                        <label><input type="checkbox" data-extra value="@material.Id" /> @material.Name</label>
+                    }
+                    </div></details>
+                    <button type="button" data-grid>Мрежа</button>
+                    <button type="button" data-toggle>Карта</button>
+                    <a asp-action="Index">Изчисти всички</a>
+                </div>
+                <p class="field-hint" role="status" data-message></p>
                 <h2 class="catalog-results-title" id="point-results">@matchCount</h2>
-                <div class="cards point-cards">
+                <div class="explorer">
+                <div class="cards point-cards" data-results>
                     @foreach (var point in Model.Points)
                     {
-                        <article class="card point-card">
+                        <article class="card point-card" data-point="@point.Id" data-name="@point.Name" data-types="@string.Join(",", point.AcceptedMaterials.Select(x => x.MaterialId))"
+                            data-bookable="@(!point.IsDirectoryOnly && point.AcceptedMaterials.Count > 0 ? "yes" : "no")" data-hours="@point.OpeningHours"
+                            data-lat="@point.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@point.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                             <div class="point-location">
                                 <span class="icon icon-pin" aria-hidden="true"></span>
-                                <p class="card-meta">@point.City</p>
+                                <p class="card-meta">@point.City · @(point.IsDirectoryOnly ? "Информация" : point.Id <= 2 ? "Демо пункт" : "Със заявка")</p>
+                                <strong data-distance></strong>
                             </div>
                             <h3>@point.Name</h3>
                             <p class="muted point-address">@point.Address</p>
@@ -79,7 +98,8 @@
                                 <a class="card-link" asp-action="Details" asp-route-id="@point.Id" asp-route-city="@Model.City" asp-route-materialId="@Model.MaterialId" aria-label="Подробности за @point.Name">
                                     Подробности <span class="icon icon-arrow" aria-hidden="true"></span>
                                 </a>
-                                @if (point.AcceptedMaterials.Count > 0)
+                                @if (point.Latitude.HasValue) { <button type="button" class="text-link" data-show hidden>На картата</button> }
+                                @if (!point.IsDirectoryOnly && point.AcceptedMaterials.Count > 0)
                                 {
                                     <a class="btn btn-secondary" asp-controller="Requests" asp-action="Create" asp-route-pointId="@point.Id" asp-route-materialId="@Model.MaterialId">
                                         Създай заявка
@@ -88,6 +108,8 @@
                             </div>
                         </article>
                     }
+                </div>
+                <partial name="_Map" />
                 </div>
             </section>
         }
