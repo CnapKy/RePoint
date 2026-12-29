@@ -29,7 +29,7 @@
             @foreach (var campaign in Model.Campaigns)
             {
                 var past = campaign.EndsAtUtc < DateTime.UtcNow;
-                <article class="card" data-period="@(past ? "past" : "open")" data-start="@LocalTime.Day(campaign.StartsAtUtc)" data-end="@LocalTime.Day(campaign.EndsAtUtc)">
+                <article id="campaign-@campaign.Id" class="card" data-period="@(past ? "past" : "open")" data-start="@LocalTime.Day(campaign.StartsAtUtc)" data-end="@LocalTime.Day(campaign.EndsAtUtc)">
                     <p class="campaign-date">
                         <time datetime="@LocalTime.Day(campaign.StartsAtUtc)">@LocalTime.Display(campaign.StartsAtUtc)</time>
                         –

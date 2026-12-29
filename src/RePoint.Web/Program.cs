@@ -38,6 +38,7 @@ builder.Services.AddRateLimiter(options =>
             : RateLimitPartition.GetNoLimiter("read"));
 });
 builder.Services.AddRePointServices();
+builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
@@ -73,6 +74,9 @@ app.Use(async (context, next) =>
     headers["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()";
     await next();
 });
+app.UseWhen(c => c.Request.Path.StartsWithSegments("/css") || c.Request.Path.StartsWithSegments("/js")
+    || c.Request.Path.StartsWithSegments("/vendor") || c.Request.Path.StartsWithSegments("/icons"),
+    assets => assets.UseResponseCompression());
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = c => c.Context.Response.Headers.CacheControl =

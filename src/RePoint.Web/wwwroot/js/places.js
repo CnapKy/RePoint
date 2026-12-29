@@ -49,6 +49,20 @@
         if (tools && matchMedia("(max-width: 900px)").matches) frame.scrollIntoView({block:"center"});
     }
 
+    let pending;
+    function loadMap() {
+        if (window.L?.markerClusterGroup) return Promise.resolve();
+        const script = file => new Promise((resolve,reject) => {
+            const tag=document.createElement("script");
+            tag.src="/vendor/leaflet/"+file+".js";
+            tag.onload=resolve;
+            tag.onerror=reject;
+            document.head.append(tag);
+        });
+        return pending ??= script("leaflet").then(()=>script("leaflet.markercluster")).catch(()=>{
+            frame.querySelector(".map-error").hidden=false;
+        });
+    }
     function initialize() {
         if (map || !window.L || !L.markerClusterGroup || !located.length) return;
         map = L.map(box, {scrollWheelZoom:false, zoomAnimation:!reduced, fadeAnimation:!reduced});
@@ -127,7 +141,7 @@
         }
     }
 
-    function locate() {
+    async function locate() {
         if (fetching) return;
         if (compact) root.scrollIntoView({block:"center"});
         function failure() {
@@ -137,8 +151,9 @@
             render();
             message.textContent = "Местоположението е недостъпно. Потърси ръчно по град или адрес.";
         }
-        if (!navigator.geolocation || !window.L) return failure();
         fetching = true;
+        await loadMap();
+        if (!navigator.geolocation || !window.L || !located.length) return failure();
         message.textContent = "Определяме разстоянието…";
         navigator.geolocation.getCurrentPosition(pos=>{
             fetching = false;
@@ -157,6 +172,7 @@
         },failure,{timeout:8500,maximumAge:60000});
     }
     document.querySelectorAll("[data-locate]").forEach(b=>{b.hidden=false;b.onclick=locate;});
+    if (!located.length) document.querySelectorAll("[data-locate]").forEach(b=>b.hidden=true);
     if (tools) {
         tools.hidden=false;
         const url=new URL(location.href);
@@ -188,14 +204,14 @@
         };
         render();
     }
-    if (!located.length || !window.L || !L.markerClusterGroup) {
+    if (!located.length || (!compact && !window.L?.markerClusterGroup)) {
         frame.hidden = true;
         if (toggle) toggle.hidden=true;
         root.classList.add("grid-mode");
         return;
     }
     const observer = new IntersectionObserver(entries=>{
-        if(entries.some(entry=>entry.isIntersecting)){initialize();observer.disconnect();}
+        if(entries.some(entry=>entry.isIntersecting)){loadMap().then(initialize);observer.disconnect();}
     });
     observer.observe(box);
 })();
