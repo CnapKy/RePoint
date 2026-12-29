@@ -26,6 +26,22 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             new IdentityRole { Id = "repoint-role-administrator", Name = "Administrator", NormalizedName = "ADMINISTRATOR", ConcurrencyStamp = "repoint-role-administrator" }
         );
 
+        b.Entity<CollectionPoint>().HasIndex(p => p.SourceKey).IsUnique();
+        b.Entity<CollectionPoint>().HasOne<ApplicationUser>().WithMany()
+            .HasForeignKey(p => p.OperatorId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<CollectionPoint>().ToTable(t => t.HasCheckConstraint("CK_Point_Location",
+            "([Latitude] IS NULL AND [Longitude] IS NULL) OR ([Latitude] IS NOT NULL AND [Longitude] IS NOT NULL AND [Latitude] BETWEEN -90 AND 90 AND [Longitude] BETWEEN -180 AND 180)"));
+        b.Entity<HandoverRequest>().HasIndex(r => new { r.UserId, r.SubmissionId }).IsUnique();
+        b.Entity<HandoverRequest>().Property(r => r.Status).IsConcurrencyToken();
+        b.Entity<Favorite>().HasKey(f => new { f.UserId, f.PointId });
+        b.Entity<Favorite>().HasOne<ApplicationUser>().WithMany().HasForeignKey(f => f.UserId);
+        b.Entity<Favorite>().HasOne(f => f.Point).WithMany().HasForeignKey(f => f.PointId);
+        b.Entity<Participation>().HasKey(f => new { f.UserId, f.CampaignId });
+        b.Entity<Participation>().HasOne<ApplicationUser>().WithMany().HasForeignKey(f => f.UserId);
+        b.Entity<Participation>().HasOne(f => f.Campaign).WithMany().HasForeignKey(f => f.CampaignId);
+        b.Entity<Notification>().HasIndex(n => new { n.UserId, n.CreatedAtUtc });
+        b.Entity<ActivityEntry>().HasIndex(a => a.OccurredUtc);
+
         b.Entity<Campaign>().ToTable(t => t.HasCheckConstraint("CK_Campaigns_Dates", "[EndsAtUtc] >= [StartsAtUtc]"));
         b.Entity<HandoverRequest>().ToTable(t => t.HasCheckConstraint(
             "CK_HandoverRequests_EstimatedKg", "[EstimatedKg] BETWEEN 0.001 AND 500"));
@@ -66,6 +82,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         b.Entity<Notification>().HasOne(x => x.User).WithMany()
             .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
 
+        b.Entity<DisposalRule>().HasData(
+            new DisposalRule { Id = 1, Name = "Пластмасова бутилка", Tags = "PET вода пластмаса шише бутилки", MaterialId = 2, Tip = "Изпразни и смачкай бутилката. Провери маркировката на контейнера за опаковки." },
+            new DisposalRule { Id = 2, Name = "Батерия", Tags = "батерии акумулаторни", MaterialId = 5, Tip = "Потърси специализиран съд за негодни батерии. Не ги смесвай с опаковки." },
+            new DisposalRule { Id = 3, Name = "Автомобилна гума", Tags = "стара автомобилна гума гуми автомобилни", MaterialId = null, Tip = "Провери къде общината приема излезли от употреба гуми." },
+            new DisposalRule { Id = 4, Name = "Мобилен телефон", Tags = "телефони смартфон GSM електроника", MaterialId = null, Tip = "Изтрий личните си данни и го предай заедно с другата малка електроника в специализиран пункт." },
+            new DisposalRule { Id = 5, Name = "Кутия от пица", Tags = "картон кутии за пица хартия", MaterialId = 1, Tip = "Отдели чистия и сух картон. Мазните части и остатъците от храна не са за контейнера за хартия." },
+            new DisposalRule { Id = 6, Name = "Стъклен буркан", Tags = "буркани стъкло компот", MaterialId = 3, Tip = "Изпразни буркана и свали капачката. Не добавяй керамика или огледала." },
+            new DisposalRule { Id = 7, Name = "Електроуред", Tags = "хладилник пералня уред електроуреди техника", MaterialId = null, Tip = "Провери графика за събиране на електрическо оборудване. Уточни предварително начина на транспортиране." },
+            new DisposalRule { Id = 8, Name = "Стари дрехи", Tags = "стар текстил тениска панталон", MaterialId = null, Tip = "Отдели годните за повторна употреба дрехи. Провери условията на специализираните контейнери за текстил." }
+        );
         b.Entity<Material>().HasData(
             new Material { Id = 1, Name = "Хартия и картон", Code = "PAPER", Description = "Хартия и картонени опаковки" },
             new Material { Id = 2, Name = "Пластмаса", Code = "PLASTIC", Description = "Пластмасови опаковки" },

@@ -5,6 +5,8 @@ namespace RePoint.Services;
 
 public interface ICatalogService
 {
+    Task<IReadOnlyList<string>> SuggestionsAsync(CancellationToken ct);
+    Task<IReadOnlyList<CollectionPoint>> NearbyAsync(CollectionPoint point, int? material, CancellationToken ct);
     Task<CatalogTotals> GetTotalsAsync(CancellationToken ct);
     Task<IReadOnlyList<Campaign>> GetCampaignsAsync(CancellationToken ct);
     Task<IReadOnlyList<string>> GetActiveCitiesAsync(CancellationToken ct);

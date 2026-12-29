@@ -17,6 +17,11 @@ public class HandoverCreateViewModel
     [Range(typeof(decimal), "0.001", "500", ErrorMessage = "Количеството трябва да е между 0,001 и 500 кг.")]
     public decimal EstimatedKg { get; set; }
 
+    public Guid SubmissionId { get; set; } = Guid.NewGuid();
+
+    [StringLength(350, ErrorMessage = "Бележката може да е до 350 знака.")]
+    public string? Note { get; set; }
+
     [BindNever]
     public IReadOnlyList<SelectListItem> Points { get; set; } = [];
 

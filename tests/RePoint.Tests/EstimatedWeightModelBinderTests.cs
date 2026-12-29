@@ -31,6 +31,12 @@ public class EstimatedWeightModelBinderTests
     [InlineData("")]
     [InlineData("1,234.56")]
     [InlineData("1e2")]
+    [InlineData("+5")]
+    [InlineData("1.")]
+    [InlineData("3,")]
+    [InlineData(",5")]
+    [InlineData(".5")]
+    [InlineData("-0.5")]
     public async Task BindModelAsync_RejectsMissingOrAmbiguousValues(string? input)
     {
         var context = CreateContext("bg-BG", input);

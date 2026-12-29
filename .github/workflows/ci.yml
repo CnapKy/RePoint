@@ -37,6 +37,7 @@ jobs:
           $summary = "**RePoint.Services** — $covered от $($lines.Count) изпълними реда ($percent%)."
           Write-Output $summary
           Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $summary
+          if (100 * $covered -lt 65 * $lines.Count) { throw "Business logic line coverage fell below 65%." }
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7

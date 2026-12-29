@@ -1,0 +1,223 @@
+[
+  {
+    "id": 387567827,
+    "lat": 42.686033,
+    "lon": 23.3069754,
+    "tags": [
+      "glass_bottles",
+      "metal_packaging",
+      "paper_packaging",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 4343740628,
+    "lat": 42.6963783,
+    "lon": 23.3485542,
+    "tags": [
+      "glass_bottles",
+      "metal",
+      "paper",
+      "plastic"
+    ]
+  },
+  {
+    "id": 4343740629,
+    "lat": 42.6981081,
+    "lon": 23.3480663,
+    "tags": [
+      "cardboard",
+      "glass",
+      "glass_bottles",
+      "paper",
+      "plastic_bottles"
+    ]
+  },
+  {
+    "id": 4967085357,
+    "lat": 42.6949185,
+    "lon": 23.3506271,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 4967091407,
+    "lat": 42.6961177,
+    "lon": 23.3481757,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic"
+    ]
+  },
+  {
+    "id": 4967091821,
+    "lat": 42.6935636,
+    "lon": 23.3509478,
+    "tags": [
+      "glass_bottles",
+      "metal",
+      "paper",
+      "plastic"
+    ]
+  },
+  {
+    "id": 4967097387,
+    "lat": 42.6938999,
+    "lon": 23.3486079,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 4969602581,
+    "lat": 42.6949905,
+    "lon": 23.3516664,
+    "tags": [
+      "glass_bottles",
+      "metal",
+      "paper",
+      "plastic"
+    ]
+  },
+  {
+    "id": 4974613427,
+    "lat": 42.6969806,
+    "lon": 23.3528486,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 4974613428,
+    "lat": 42.6966929,
+    "lon": 23.3526218,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 4974875337,
+    "lat": 42.6965999,
+    "lon": 23.3512512,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 4974875338,
+    "lat": 42.6918196,
+    "lon": 23.3513102,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 5002531921,
+    "lat": 42.694247,
+    "lon": 23.3458699,
+    "tags": [
+      "glass_bottles",
+      "metal_packaging",
+      "paper_packaging",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 5002533497,
+    "lat": 42.6942945,
+    "lon": 23.3441241,
+    "tags": [
+      "cans",
+      "glass_bottles",
+      "paper",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 5052329109,
+    "lat": 42.6926003,
+    "lon": 23.3486261,
+    "tags": [
+      "glass_bottles",
+      "metal",
+      "paper",
+      "plastic"
+    ]
+  },
+  {
+    "id": 5745251682,
+    "lat": 42.6933064,
+    "lon": 23.3100126,
+    "tags": [
+      "glass_bottles",
+      "metal_packaging",
+      "paper_packaging",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 5745348217,
+    "lat": 42.7061727,
+    "lon": 23.3109699,
+    "tags": [
+      "glass_bottles",
+      "metal_packaging",
+      "paper_packaging",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 5754824079,
+    "lat": 42.689108,
+    "lon": 23.3299828,
+    "tags": [
+      "glass_bottles",
+      "metal_packaging",
+      "paper_packaging",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 5754824080,
+    "lat": 42.6886126,
+    "lon": 23.3296582,
+    "tags": [
+      "glass_bottles",
+      "metal_packaging",
+      "paper_packaging",
+      "plastic_packaging"
+    ]
+  },
+  {
+    "id": 5775915468,
+    "lat": 42.701045,
+    "lon": 23.3294289,
+    "tags": [
+      "glass_bottles",
+      "metal_packaging",
+      "paper_packaging",
+      "plastic_packaging"
+    ]
+  }
+]

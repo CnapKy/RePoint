@@ -10,6 +10,7 @@ public static class DataRegistration
     {
         services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<CatalogRepository>();
+        services.AddScoped<DirectoryImport>();
         services.AddScoped<IHandoverRepository, HandoverRepository>();
         services.AddScoped<IAccountStore, AccountStore>();
         return services;

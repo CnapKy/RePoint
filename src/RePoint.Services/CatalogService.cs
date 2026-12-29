@@ -5,6 +5,12 @@ namespace RePoint.Services;
 
 public sealed class CatalogService(CatalogRepository repository) : ICatalogService
 {
+    public Task<IReadOnlyList<string>> SuggestionsAsync(CancellationToken ct)
+        => repository.SuggestionsAsync(ct);
+
+    public Task<IReadOnlyList<CollectionPoint>> NearbyAsync(CollectionPoint point, int? material, CancellationToken ct)
+        => repository.NearbyAsync(point, material, ct);
+
     public async Task<CatalogTotals> GetTotalsAsync(CancellationToken ct)
         => new(await repository.CountActivePointsAsync(ct),
             await repository.CountCampaignsAsync(ct));

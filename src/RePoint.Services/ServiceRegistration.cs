@@ -10,6 +10,8 @@ public static class ServiceRegistration
         services.AddScoped<IHandoverPolicy, HandoverPolicy>();
         services.AddScoped<HandoverService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<CommunityService>();
+        services.AddScoped<ManagementService>();
         return services;
     }
 }

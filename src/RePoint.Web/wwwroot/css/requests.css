@@ -68,6 +68,20 @@
     gap: .1rem .75rem;
 }
 
+.request-repeat {
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 42px;
+    font-size: .9rem;
+    font-weight: 720;
+    text-decoration: none;
+    color: var(--forest);
+}
+.request-repeat:hover { text-decoration: underline; }
+
 .request-card-heading .card-meta { font-variant-numeric: tabular-nums; }
 
 .request-card-date {

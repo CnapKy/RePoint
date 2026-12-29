@@ -5,12 +5,12 @@
 }
 
 <section class="hero" aria-labelledby="home-title">
-    <div class="hero-visual" aria-hidden="true">
-        <img src="~/images/recycling-city.webp" asp-append-version="true" width="1536" height="1024" alt="" fetchpriority="high" />
+    <div class="hero-visual">
+        <img src="~/images/collection-1024.webp" srcset="/images/collection-640.webp 640w, /images/collection-1024.webp 1024w, /images/collection-1520.webp 1520w" sizes="(max-width: 760px) 88vw, 60vw" width="1520" height="1013" alt="Цветни контейнери за разделно събиране в България" fetchpriority="high" />
     </div>
     <div class="hero-copy">
         <h1 id="home-title">Намери пункт за <span>рециклиране</span></h1>
-        <p>Открий къде приемат твоя материал и подай заявка за предаване онлайн.</p>
+        <p>Избери материал и открий къде можеш да го предадеш близо до теб.</p>
     </div>
     <partial name="_PointSearch" model="Model.Search" />
 </section>
@@ -31,20 +31,48 @@
     </section>
 }
 
+<section class="nearby" id="nearby" aria-labelledby="near-title">
+    <div class="section-title"><h2 id="near-title">Пунктове наблизо</h2><a asp-controller="Points" asp-action="Index">Всички пунктове <span class="icon icon-arrow"></span></a></div>
+    <div class="explorer compact" data-explorer>
+        <div>
+            <button type="button" class="text-link location-action" data-locate hidden><span class="icon icon-locate"></span>Използвай местоположението ми</button>
+            <p class="field-hint" data-message role="status">Избрани локации с координати в София</p>
+            <div data-results>
+            @foreach (var point in Model.Locations)
+            {
+                <a class="near-row" asp-controller="Points" asp-action="Details" asp-route-id="@point.Id" data-point="@point.Id" data-name="@point.Name" data-lat="@point.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@point.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    <span class="icon icon-pin"></span><span>@point.Name<small>@point.City · @(point.IsDirectoryOnly ? "Информация" : "Със заявка")</small></span><strong data-distance></strong>
+                </a>
+            }
+            </div>
+            @if (Model.Locations.Count == 0) { <a asp-controller="Points" asp-action="Index">Разгледай списъка без карта</a> }
+        </div>
+        <partial name="_Map" />
+    </div>
+</section>
+@if (Model.Events.Count > 0)
+{
+    <section class="nearby"><h2>Предстоящи и текущи кампании</h2>
+    @foreach (var campaign in Model.Events) { <a class="near-row" asp-controller="Campaigns" asp-action="Index" asp-fragment="campaign-@campaign.Id">@campaign.Title</a> }
+    </section>
+}
 <section class="how" aria-labelledby="how-title">
     <div>
         <h2 id="how-title">Как се подава заявка</h2>
         <ol class="steps">
             <li><a asp-controller="Materials" asp-action="Index">Избери материал</a> от каталога.</li>
             <li><a asp-controller="Points" asp-action="Index">Намери пункт</a> и провери работното време.</li>
-            <li>Влез в профила си, въведи приблизителното тегло и изпрати заявката.</li>
+            <li>В демо пункт въведи приблизителното тегло и изпрати заявката след вход.</li>
         </ol>
         <a class="btn" asp-controller="Requests" asp-action="Create">Нова заявка <span class="icon icon-arrow" aria-hidden="true"></span></a>
     </div>
-    <img src="~/images/repoint-cardboard.jpg" asp-append-version="true" alt="Предаване на картон за рециклиране" loading="lazy" />
+    <div><h2>Къде да го изхвърля?</h2>
+        <p>Потърси конкретен предмет и провери как да го подготвиш за предаване.</p>
+        <a class="btn btn-secondary" asp-controller="Guide" asp-action="Index">Отвори помощника</a>
+    </div>
 </section>
 <nav class="catalog-summary" aria-label="Демонстрационни данни">
-    <a asp-controller="Points" asp-action="Index">Демо пунктове (@Model.ActivePoints)</a>
+    <a asp-controller="Points" asp-action="Index">Пунктове и контейнери (@Model.ActivePoints)</a>
     <a asp-controller="Materials" asp-action="Index">Материали (@Model.Search.Materials.Count)</a>
     <a asp-controller="Campaigns" asp-action="Index">Кампании (@Model.Campaigns)</a>
 </nav>

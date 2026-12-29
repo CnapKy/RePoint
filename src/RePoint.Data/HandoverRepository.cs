@@ -14,6 +14,7 @@ internal sealed class HandoverRepository(ApplicationDbContext db) : IHandoverRep
         => await db.HandoverRequests.AsNoTracking().Where(request => request.UserId == userId)
             .Include(request => request.CollectionPoint)
             .Include(request => request.Material)
+            .Include(request => request.ConfirmedDelivery)
             .OrderByDescending(request => request.SubmittedAtUtc)
             .ThenByDescending(request => request.Id)
             .Skip(offset)
@@ -22,7 +23,7 @@ internal sealed class HandoverRepository(ApplicationDbContext db) : IHandoverRep
 
     public async Task<IReadOnlyList<CatalogOption>> ListActivePointsAsync(CancellationToken ct)
         => await db.CollectionPoints.AsNoTracking()
-            .Where(point => point.IsActive)
+            .Where(point => point.IsActive && !point.IsDirectoryOnly)
             .OrderBy(point => point.Name)
             .ThenBy(point => point.Id)
             .Select(point => new CatalogOption(point.Id, point.Name))
@@ -43,12 +44,27 @@ internal sealed class HandoverRepository(ApplicationDbContext db) : IHandoverRep
             return false;
 
         db.HandoverRequests.Add(request);
-        await db.SaveChangesAsync(ct);
+        db.Notifications.Add(new Notification { UserId = request.UserId, Message = "Подадена е нова заявка за предаване." });
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (request.SubmissionId != null &&
+            e.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            await transaction.RollbackAsync(ct);
+            db.ChangeTracker.Clear();
+            if (await db.HandoverRequests.AnyAsync(r => r.UserId == request.UserId &&
+                r.SubmissionId == request.SubmissionId && r.CollectionPointId == request.CollectionPointId &&
+                r.MaterialId == request.MaterialId && r.EstimatedKg == request.EstimatedKg && r.Note == request.Note, ct))
+                return true;
+            return false;
+        }
         await transaction.CommitAsync(ct);
         return true;
     }
 
     private IQueryable<PointMaterial> AcceptedMaterials(int pointId)
         => db.PointMaterials.AsNoTracking()
-            .Where(link => link.CollectionPointId == pointId && link.IsAccepted && link.CollectionPoint.IsActive);
+            .Where(link => link.CollectionPointId == pointId && link.IsAccepted && link.CollectionPoint.IsActive && !link.CollectionPoint.IsDirectoryOnly);
 }

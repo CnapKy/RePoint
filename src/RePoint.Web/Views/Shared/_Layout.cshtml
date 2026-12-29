@@ -7,19 +7,40 @@
     var home = controller == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
 }
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="bg" itemscope itemtype="https://schema.org/WebSite">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Намери подходящ пункт за разделно предаване и подай заявка с RePoint." />
+    <meta property="og:title" content="@ViewData["Title"] · RePoint" />
+    <meta property="og:description" content="Провери къде се приемат материали за рециклиране и планирай предаване." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="bg_BG" />
     <meta name="theme-color" content="#125844" />
     <link rel="icon" type="image/png" href="~/images/repoint.png" asp-append-version="true" />
     <link rel="preload" href="~/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <meta itemprop="name" content="RePoint" />
     <title>@ViewData["Title"] · RePoint</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/requests.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    @if (!home)
+    {
+        <link rel="stylesheet" href="~/css/requests.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    }
+    @if (home || controller is "Points" or "Manage" or "Campaigns")
+    {
+        <link rel="stylesheet" href="~/vendor/leaflet/leaflet.css" />
+        <link rel="stylesheet" href="~/vendor/leaflet/MarkerCluster.css" />
+        @if (!home)
+        {
+            <script defer src="~/vendor/leaflet/leaflet.js"></script>
+            <script defer src="~/vendor/leaflet/leaflet.markercluster.js"></script>
+        }
+        <script defer src="~/js/places.js" asp-append-version="true"></script>
+    }
+    <link rel="stylesheet" href="~/css/product.css" asp-append-version="true" />
+    <script defer src="~/js/product.js" asp-append-version="true"></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">Към съдържанието</a>
@@ -28,11 +49,13 @@
             <a class="brand" aria-label="RePoint – Начало" asp-area="" asp-controller="Home" asp-action="Index">
                 <img width="40" height="40" src="~/images/repoint.png" alt="" asp-append-version="true" /><span>RePoint</span>
             </a>
-            <div class="nav-links">
+            <button type="button" class="menu-button" aria-label="Меню" aria-expanded="false" aria-controls="primary" hidden><span class="icon icon-menu" aria-hidden="true"></span>Меню</button>
+            <div class="nav-links" id="primary">
                 <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(home ? "page" : null)">Начало</a>
                 <a asp-area="" asp-controller="Points" asp-action="Index" aria-current="@(controller == "Points" ? "page" : null)">Пунктове</a>
                 <a asp-area="" asp-controller="Materials" asp-action="Index" aria-current="@(controller == "Materials" ? "page" : null)">Материали</a>
                 <a asp-area="" asp-controller="Campaigns" asp-action="Index" aria-current="@(controller == "Campaigns" ? "page" : null)">Кампании</a>
+                <a asp-area="" asp-controller="Guide" asp-action="Index" aria-current="@(controller == "Guide" ? "page" : null)">Помощник</a>
                 @if (signedIn)
                 {
                     <a asp-area="" asp-controller="Requests" asp-action="Index" aria-current="@(controller == "Requests" ? "page" : null)" aria-label="Моите заявки"><span>Моите заявки</span><span class="short-label">Заявки</span></a>
@@ -41,6 +64,7 @@
             <div class="nav-account">
                 @if (signedIn)
                 {
+                    <a asp-area="" asp-controller="Desk" asp-action="Index" aria-label="Табло и известия" title="Табло и известия"><span class="icon icon-bell" aria-hidden="true"></span></a>
                     <a asp-area="Identity" asp-page="/Account/Manage/Profile" aria-current="@(identityPage == "/Account/Manage/Profile" ? "page" : null)"><span class="icon icon-person" aria-hidden="true"></span>Профил</a>
                     <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
                         <button type="submit" class="nav-button">Изход</button>
@@ -64,7 +88,10 @@
     <footer class="site-footer">
         <div class="container footer">
             <p><strong>RePoint</strong> <span>·</span> Дипломен проект</p>
-            <p>Посочените пунктове са демонстрационни.</p>
+            <a asp-area="" asp-controller="Points" asp-action="Index">Карта и пунктове</a>
+            <a asp-area="" asp-controller="Guide" asp-action="Index">Къде да го изхвърля?</a>
+            <a asp-area="" asp-controller="Home" asp-action="Sources">Източници и поверителност</a>
+            <span>Заявките са демонстрационни.</span>
         </div>
     </footer>
     @await RenderSectionAsync("Scripts", required: false)

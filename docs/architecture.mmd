@@ -1,6 +1,6 @@
 flowchart TB
   Browser["Браузър"] --> Web["Presentation Layer · RePoint.Web<br/>MVC, Razor, вход и сесия"]
-  Web --> Services["Service Layer · RePoint.Services<br/>Каталог, заявки, профили и правила"]
+  Web --> Services["Service Layer · RePoint.Services<br/>Каталог, заявки, профили, отчети и управление"]
   Services --> Data["Data Layer · RePoint.Data<br/>Repository, Identity stores, DbContext, миграции"]
   Web -->|"Identity за автентикация"| Data
   Data --> SQL[("Microsoft SQL Server")]

@@ -1,0 +1,14 @@
+@model List<CollectionPoint>
+@{ ViewData["Title"] = "Нова кампания"; }
+<form class="editor" method="post" asp-action="Event" data-confirm="Провери ли информацията за събитието преди публикуване?">
+    <a asp-controller="Desk" asp-action="Index">Моето табло</a>
+    <h1>Нова кампания</h1>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Заглавие @Html.TextBox("title", null, new { required=true, maxlength=160 })</label>
+    <label>Описание и източник @Html.TextArea("description", null, new { required=true, maxlength=1000 })</label>
+    <label>Пункт @Html.DropDownList("point", new SelectList(Model.Where(p => p.IsActive), "Id", "Name"), "Избери", new {required=true})</label>
+    <p>Часовете са в местно време за София.</p>
+    <label>Начало @Html.TextBox("start", null, new {type="datetime-local", required=true})</label>
+    <label>Край @Html.TextBox("end", null, new {type="datetime-local", required=true})</label>
+    <button class="btn">Публикувай</button>
+</form>

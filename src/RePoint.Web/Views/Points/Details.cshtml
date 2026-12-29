@@ -13,8 +13,23 @@
     </a>
     <header class="catalog-heading">
         <h1 id="catalog-title">@point.Name</h1>
-        <p>Демонстрационен пункт в @point.City.</p>
+        <p>@point.City · @(point.IsDirectoryOnly ? "Информационна локация" : point.Id <= 2 ? "Демонстрационен пункт" : "Пункт за предаване")</p>
     </header>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="actions">
+            <form method="post" asp-controller="Desk" asp-action="Favorite" asp-route-id="@point.Id">
+                <button class="btn btn-secondary">Добави или премахни от любими</button>
+            </form>
+            <details>
+                <summary>Съобщи за неточност</summary>
+                <form method="post" asp-controller="Desk" asp-action="Report" asp-route-id="@point.Id">
+                    <label>Описание без лични данни<textarea name="text" maxlength="1000" required></textarea></label>
+                    <button class="btn">Изпрати сигнал</button>
+                </form>
+            </details>
+        </div>
+    }
     <div class="detail-grid catalog-detail">
         <section class="panel detail-panel" aria-labelledby="point-info">
             <h2 id="point-info">Информация за пункта</h2>
@@ -24,7 +39,7 @@
                 <dt>Адрес</dt>
                 <dd>@point.Address</dd>
                 <dt>Работно време</dt>
-                <dd>@point.OpeningHours</dd>
+                <dd>@point.OpeningHours <strong data-schedule="@point.OpeningHours"></strong></dd>
             </dl>
         </section>
         <section class="panel detail-panel accepted-panel" aria-labelledby="accepted-materials">
@@ -41,10 +56,50 @@
                         <li>@item.Material.Name</li>
                     }
                 </ul>
+                @if (point.IsDirectoryOnly)
+                {
+                    <p>Следвай обозначенията на място. За тази локация не се подават заявки.</p>
+                }
+                else
+                {
                 <a class="btn" asp-controller="Requests" asp-action="Create" asp-route-pointId="@point.Id" asp-route-materialId="@Model.PreferredMaterialId">
                     Създай заявка <span class="icon icon-arrow" aria-hidden="true"></span>
                 </a>
+                }
             }
         </section>
     </div>
+    @if (point.Latitude is decimal lat && point.Longitude is decimal lon)
+    {
+        var coords = FormattableString.Invariant($"{lat},{lon}");
+        <div class="explorer detail-map" data-explorer>
+            <div data-results>
+                <div data-point="@point.Id" data-name="@point.Name" data-lat="@coords.Split(',')[0]" data-lng="@coords.Split(',')[1]">
+                    <h2>Как да стигна?</h2>
+                    <p>@coords</p>
+                    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=@coords" rel="noreferrer">Навигация в Google Maps</a>
+                    <p><button class="text-link" type="button" data-locate hidden>Моето разстояние</button> <strong data-distance></strong></p>
+                    @if (point.SourceKey?.StartsWith("osm:") == true)
+                    {
+                        <p><a href="https://www.openstreetmap.org/node/@point.SourceKey.Substring(4)">OpenStreetMap</a> · справка от @point.CheckedUtc?.ToString("dd.MM.yyyy") г.</p>
+                    }
+                </div>
+                <p role="status" data-message></p>
+            </div>
+            <partial name="_Map" />
+        </div>
+    }
 </section>
+@if (Model.Nearby.Count > 0)
+{
+    <section class="nearby">
+        <h2>Други локации наблизо</h2>
+        <p>Приемат поне един от същите материали.</p>
+        @foreach (var alternative in Model.Nearby)
+        {
+            <a class="near-row" asp-action="Details" asp-route-id="@alternative.Id" asp-route-materialId="@Model.PreferredMaterialId">
+                @alternative.Name · @alternative.City
+            </a>
+        }
+    </section>
+}

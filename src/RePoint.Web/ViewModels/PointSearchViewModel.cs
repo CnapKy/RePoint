@@ -13,6 +13,8 @@ public class PointSearchViewModel
     public IReadOnlyList<MaterialCatalogItem> Materials { get; init; } = [];
     public IReadOnlyList<string> Cities { get; init; } = [];
 
+    public IReadOnlyList<string> Suggestions { get; init; } = [];
+
     public bool HasErrors => CityError is not null || MaterialError is not null;
     public bool HasFilters => !string.IsNullOrEmpty(City) || MaterialId.HasValue || HasErrors;
 }

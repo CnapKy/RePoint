@@ -12,6 +12,8 @@ if (handoverForm) {
     const reviewPoint = review.querySelector("#review-point");
     const reviewMaterial = review.querySelector("#review-material");
     const reviewWeight = review.querySelector("#review-weight");
+    const note = handoverForm.querySelector("#Note");
+    note.addEventListener("input", updateReview);
     const weightFormat = new Intl.NumberFormat("bg-BG", { maximumFractionDigits: 3 });
     let pendingRequest;
     let submitting = false;
@@ -22,6 +24,7 @@ if (handoverForm) {
         reviewWeight.textContent = quantity.validity.valid && quantity.value
             ? weightFormat.format(Number(quantity.value.replace(",", "."))) + " кг"
             : "Въведи количество";
+        review.querySelector("#review-note").textContent = note.value.trim() || "Без бележка";
         review.hidden = false;
     }
 

@@ -1,0 +1,73 @@
+@model RePoint.Services.Overview
+@{ ViewData["Title"] = "Управление"; }
+<a asp-controller="Desk" asp-action="Index">Моето табло</a>
+<h1>Управление</h1>
+<p>@Model.Users потребители · @Model.Pending чакащи заявки · @Model.Points.Count(p => p.IsActive) активни локации</p>
+<div class="board">
+<section>
+    <h2>Потвърдени количества</h2>
+    <div class="actions">
+        @foreach (var days in new[] { 0, 7, 30, 365 })
+        { <a asp-action="Index" asp-route-days="@days" aria-current="@(days == Model.Days ? "page" : null)">@(days == 0 ? "Всички" : $"{days} дни")</a> }
+    </div>
+    <p class="metric">@Model.Summary.Sum(t => t.Kg).ToString("0.###") кг</p>
+    @foreach (var row in Model.Summary)
+    {
+        <div class="line">@row.Material · @row.Count бр. · @row.Kg.ToString("0.###") кг
+        <progress aria-label="@row.Material" value="@(((double)row.Kg / (double)Model.Summary.Sum(t=>t.Kg)).ToString(System.Globalization.CultureInfo.InvariantCulture))"></progress></div>
+    }
+    <a asp-controller="Desk" asp-action="Export" asp-route-all="true">CSV за всички периоди</a>
+</section>
+<section>
+    <h2>Права на потребител</h2>
+    <form method="post" asp-action="Role" data-confirm="Да се промени ли ролята на този профил?">
+        <label>Имейл<input name="email" type="email" required></label>
+        <label>Роля<select name="role"><option value="Operator">Оператор</option><option value="Organizer">Организатор</option></select></label>
+        <label>Действие<select name="grant"><option value="true">Добави</option><option value="false">Премахни</option></select></label>
+        <button class="btn">Промени права</button>
+    </form>
+    <small>Преди да премахнеш оператор, пренасочи пунктовете му. Промените изискват нов вход.</small>
+</section>
+<section>
+    <h2>Пунктове</h2>
+    <div class="actions"><a asp-action="Point">Нов пункт</a><a asp-action="Event">Нова кампания</a></div>
+    <label>Търси пункт<input data-filter=".managed" type="search" aria-describedby="hits"></label>
+    <p id="hits" role="status"></p>
+    @foreach (var p in Model.Points.Where(p => !p.IsDirectoryOnly))
+    {
+        <div class="line managed"><a asp-action="Point" asp-route-id="@p.Id">@p.Name</a> · @p.City · @(p.IsActive ? "Активен" : "Скрит")</div>
+    }
+    <p>Информационните локации се обновяват с отделен импорт.</p>
+</section>
+<section>
+    <h2>Материали</h2>
+    <a asp-controller="Guide" asp-action="Index">Управлявай помощника за рециклиране</a>
+    @foreach (var m in Model.Materials.Prepend(new Material()))
+    {
+        <details class="line"><summary>@(m.Id == 0 ? "Нов материал" : m.Name)</summary>
+            <form method="post" asp-action="Material" asp-route-id="@m.Id" data-confirm="Да се запази ли материалът?">
+                <label>Име<input name="name" value="@m.Name" maxlength="80" required></label>
+                <label>Описание<textarea name="description" maxlength="500">@m.Description</textarea></label>
+                <button class="btn">Запази</button>
+            </form>
+        </details>
+    }
+</section>
+<section>
+    <h2>Сигнали за проверка</h2>
+    @if (Model.Issues.Count == 0) { <p>Няма отворени сигнали.</p> }
+    @foreach (var issue in Model.Issues)
+    {
+        <form class="line" method="post" asp-action="Resolve" asp-route-id="@issue.Id" data-confirm="Приключи ли проверката?">
+            <a asp-controller="Points" asp-action="Details" asp-route-id="@issue.CollectionPointId">Локация №@issue.CollectionPointId</a>
+            <p>@issue.Description</p>
+            <button class="btn">Приключи сигнал №@issue.Id</button>
+        </form>
+    }
+</section>
+<section>
+    <h2>Последни действия</h2>
+    @foreach (var entry in Model.Log)
+    { <div class="line"><small>@LocalTime.Display(entry.OccurredUtc) · @entry.ActorId</small><p>@entry.Action</p></div> }
+</section>
+</div>

@@ -81,7 +81,7 @@ public class RequestsController(HandoverService handovers) : Controller
 
         if (ModelState.IsValid)
         {
-            var result = await handovers.SubmitAsync(userId, model.CollectionPointId, model.MaterialId, model.EstimatedKg, ct);
+            var result = await handovers.SubmitAsync(userId, model.CollectionPointId, model.MaterialId, model.EstimatedKg, ct, model.SubmissionId, model.Note);
             switch (result)
             {
                 case SubmitHandoverResult.Submitted:

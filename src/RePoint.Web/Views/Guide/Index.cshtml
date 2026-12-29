@@ -1,0 +1,30 @@
+@model IReadOnlyList<DisposalRule>
+@{
+    ViewData["Title"] = "Къде да го изхвърля?";
+    var materials = (IReadOnlyList<RePoint.Data.MaterialCatalogItem>)ViewBag.Materials;
+    var admin = User.IsInRole("Administrator");
+}
+<header class="catalog-heading">
+    <h1>Къде да го изхвърля?</h1>
+    <label>Потърси предмет или материал<input type="search" data-filter=".guide-item" aria-describedby="matches" placeholder="Например буркан"></label>
+    <p role="status" id="matches"></p>
+</header>
+@if (admin)
+{
+    <partial name="_Rule" model='new DisposalRule { Name = "", Tags = "", Tip = "" }' />
+}
+<div class="board">
+@foreach (var item in Model)
+{
+    var match = materials.FirstOrDefault(m => m.Id == item.MaterialId && m.ActivePointCount > 0);
+    <section class="guide-item" data-tags="@item.Tags">
+        <h2>@item.Name</h2>
+        <strong>@(item.Material?.Name ?? "Специализирано събиране")</strong>
+        <p>@item.Tip</p>
+        @if (admin) { <partial name="_Rule" model="item" /> }
+        @if (match != null) { <a asp-controller="Points" asp-action="Index" asp-route-materialId="@match.Id">Пунктове за @match.Name.ToLower()</a> }
+        else { <a href="https://www.sofia.bg/bg/otpadaci">Указания на Столична община</a> }
+    </section>
+}
+</div>
+<p>Преди да тръгнеш, провери условията на място. Виж и <a href="https://www.ecopack.bg/bg/za-grajdani/polezni-pravila-za-razdelno-sybirane">правилата на ЕКОПАК за опаковките</a>.</p>
