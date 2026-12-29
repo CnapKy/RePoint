@@ -151,5 +151,17 @@ public sealed class CommunityTests : IDisposable
         Assert.Equal(10, LocalTime.ToUtc(new DateTime(2026, 1, 7, 12, 0, 0))!.Value.Hour);
     }
 
+    [Fact]
+    public async Task DisposalRulesRequireUniqueNamesAndValidMaterials()
+    {
+        Assert.Equal(8, (await management.GuideAsync(ct)).Count);
+        Assert.False(await management.RuleAsync(0, "Батерия", "АА", "Указания", 5, "admin", ct));
+        Assert.False(await management.RuleAsync(0, "Кашон", "картон", "Сгъни", 100, "admin", ct));
+        Assert.True(await management.RuleAsync(0, "Кашон", "картон", "Сгъни", 1, "admin", ct));
+        var carton = (await management.GuideAsync(ct)).Single(r => r.Name == "Кашон");
+        Assert.True(await management.RuleAsync(carton.Id, "Кашон", "картон", "Сгъни и предай", 1, "admin", ct));
+        Assert.Equal("Сгъни и предай", (await management.GuideAsync(ct)).Single(r => r.Id == carton.Id).Tip);
+    }
+
     public void Dispose() => db.Dispose();
 }

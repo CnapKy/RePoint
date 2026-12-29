@@ -41,6 +41,7 @@
 </section>
 <section>
     <h2>Материали</h2>
+    <a asp-controller="Guide" asp-action="Index">Управлявай помощника за рециклиране</a>
     @foreach (var m in Model.Materials.Prepend(new Material()))
     {
         <details class="line"><summary>@(m.Id == 0 ? "Нов материал" : m.Name)</summary>

@@ -109,6 +109,26 @@ public sealed class ManagementService(ApplicationDbContext db, CommunityService 
         return true;
     }
 
+    public Task<List<DisposalRule>> GuideAsync(CancellationToken ct)
+        => db.Set<DisposalRule>().AsNoTracking().Include(x => x.Material).OrderBy(x => x.Name).ToListAsync(ct);
+
+    public async Task<bool> RuleAsync(int id, string name, string tags, string tip, int? materialId,
+        string actor, CancellationToken ct)
+    {
+        if (!Valid(name, 100) || !Valid(tags, 250) || !Valid(tip, 700)
+            || (materialId.HasValue && !await db.Materials.AnyAsync(m => m.Id == materialId, ct))
+            || await db.Set<DisposalRule>().AnyAsync(r => r.Name == name.Trim() && r.Id != id, ct)) return false;
+        var item = id == 0 ? new DisposalRule { Name = name, Tags = tags, Tip = tip }
+            : await db.Set<DisposalRule>().FindAsync([id], ct);
+        if (item == null) return false;
+        if (id == 0) db.Add(item);
+        item.Name = name.Trim();
+        item.Tags = tags.Trim();
+        item.Tip = tip.Trim();
+        item.MaterialId = materialId;
+        return await SaveAsync(actor, $"Помощник · {item.Name}", ct);
+    }
+
     private static bool Valid(string? input, int length) => !string.IsNullOrWhiteSpace(input) && input.Length <= length;
 
     private async Task<bool> SaveAsync(string actor, string action, CancellationToken ct)

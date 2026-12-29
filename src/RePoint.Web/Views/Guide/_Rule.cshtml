@@ -1,0 +1,15 @@
+@model DisposalRule
+@{ var materials = (IReadOnlyList<RePoint.Data.MaterialCatalogItem>)ViewBag.Materials; }
+<details class="line">
+    <summary>@(Model.Id == 0 ? "Нов предмет" : "Редактирай указанията")</summary>
+    <form method="post" class="editor" asp-controller="Manage" asp-action="Rule" asp-route-id="@Model.Id" data-confirm="Провери ли указанията и условията за прием?">
+        <label>Предмет<input name="name" value="@Model.Name" maxlength="100" required></label>
+        <label>Синоними<input name="tags" value="@Model.Tags" maxlength="250" required></label>
+        <label>Категория<select name="materialId">
+            <option value="">Специализирано събиране</option>
+            @foreach (var m in materials) { <option value="@m.Id" selected="@(m.Id == Model.MaterialId)">@m.Name</option> }
+        </select></label>
+        <label>Указания и ограничения<textarea name="tip" maxlength="700" required>@Model.Tip</textarea></label>
+        <button class="btn">Запази</button>
+    </form>
+</details>

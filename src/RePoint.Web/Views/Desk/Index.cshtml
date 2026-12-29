@@ -15,11 +15,12 @@
 </header>
 <div class="board">
     <section>
-        <h2>Предадени материали</h2>
+        <h2>Моят екологичен принос</h2>
         @if (kg == 0) { <p>Тук ще видиш количествата след потвърждение от оператор.</p> }
         else
         {
             <p class="metric">@kg.ToString("0.###") кг</p>
+            <p>Потвърдени предавания · @Model.Totals.Sum(t => t.Count)</p>
             @foreach (var entry in Model.Totals.Concat(Model.Months))
             {
                 <div class="line"><strong>@entry.Material</strong> @entry.Kg.ToString("0.###") кг

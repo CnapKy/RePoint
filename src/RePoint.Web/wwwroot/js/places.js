@@ -1,4 +1,8 @@
 (() => {
+    document.querySelectorAll("[data-schedule]").forEach(node=>{
+        const state=openNow(node.dataset.schedule);
+        if(state!==null) node.textContent=state?" · Отворено сега":" · Затворено";
+    });
     const root = document.querySelector("[data-explorer]");
     if (!root) return;
     const find = key => root.querySelector("[data-" + key + "]");
@@ -103,9 +107,9 @@
         render();
     }
 
-    function openNow(row) {
-        const match = /^Пон–(Пет|Съб|Нед) (\d\d):(\d\d)–(\d\d):(\d\d)$/.exec(row.dataset.hours);
-        if (!match) return false;
+    function openNow(hours) {
+        const match = /^Пон–(Пет|Съб|Нед) (\d\d):(\d\d)–(\d\d):(\d\d)$/.exec(hours);
+        if (!match) return null;
         const clock = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Sofia", weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
         const parts = Object.fromEntries(clock.formatToParts(new Date()).map(x=>[x.type,x.value]));
         const day = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(parts.weekday);
@@ -119,7 +123,7 @@
         const filtered = rows.filter(row => {
             const data = row.dataset;
             row.hidden = Boolean((bounds && (!data.lat || !bounds.contains(coords(row)))) ||
-                (book?.checked && data.bookable !== "yes") || (opened?.checked && !openNow(row)) ||
+                (book?.checked && data.bookable !== "yes") || (opened?.checked && !openNow(data.hours)) ||
                 (radius?.value && origin && !(row.distance <= Number(radius.value))) ||
                 types.some(id => !data.types.split(",").includes(id)));
             return !row.hidden;
@@ -128,6 +132,7 @@
         if (origin && order === "near") filtered.sort((a,b)=>(a.distance ?? Infinity)-(b.distance ?? Infinity));
         if (order === "asc" || order === "desc")
             filtered.sort((a,b)=>a.dataset.name.localeCompare(b.dataset.name,"bg",{numeric:true})*(order==="desc"?-1:1));
+        if (order === "hours") filtered.sort((a,b)=>Number(openNow(b.dataset.hours) ?? -1)-Number(openNow(a.dataset.hours) ?? -1));
         if (order === "new") filtered.sort((a,b)=>b.dataset.point-a.dataset.point);
         rows.forEach(row=>list.append(row));
         filtered.forEach((row,i)=>{list.append(row); if(compact) row.hidden = i>=3;});
@@ -179,7 +184,7 @@
         book.checked=url.searchParams.has("book");
         opened.checked=url.searchParams.has("now");
         extras.forEach(e=>e.checked=url.searchParams.getAll("also").includes(e.value));
-        if(["asc","desc","new"].includes(url.searchParams.get("sort"))) sort.value=url.searchParams.get("sort");
+        if(["asc","desc","new","hours"].includes(url.searchParams.get("sort"))) sort.value=url.searchParams.get("sort");
         tools.onchange=()=>{
             if ((sort.value==="near"||radius.value)&&!origin) locate();
             ["book","now","also","sort"].forEach(k=>url.searchParams.delete(k));
@@ -192,6 +197,7 @@
         };
         toggle.onclick=()=>{
             root.classList.remove("grid-mode");
+            find("grid").textContent="Мрежа";
             const showing=root.classList.toggle("show-map");
             toggle.textContent=showing?"Списък":"Карта";
             initialize();
@@ -199,6 +205,7 @@
         };
         find("grid").onclick=()=>{
             root.classList.remove("show-map");
+            toggle.textContent="Карта";
             root.classList.toggle("grid-mode");
             find("grid").textContent=root.classList.contains("grid-mode")?"Списък":"Мрежа";
         };

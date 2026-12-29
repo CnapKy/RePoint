@@ -76,6 +76,14 @@ public sealed class ManageController(ManagementService service, UserManager<Appl
         return await Event(ct);
     }
 
+    [Authorize(Roles = Admin), HttpPost]
+    public async Task<IActionResult> Rule(int id, string name, string tags, string tip, int? materialId, CancellationToken ct)
+    {
+        var ok = ModelState.IsValid && await service.RuleAsync(id, name, tags, tip, materialId, Actor, ct);
+        TempData["Notice"] = ok ? "Указанията са записани." : "Провери полетата за липсващи данни или повторено име.";
+        return RedirectToAction("Index", "Guide");
+    }
+
     private IActionResult Result(bool ok)
     {
         TempData["Notice"] = ok ? "Промяната е записана." : "Няма промяна. Провери данните и зависимостите.";

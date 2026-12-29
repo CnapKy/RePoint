@@ -447,6 +447,101 @@ namespace RePoint.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RePoint.Data.Entities.DisposalRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("MaterialId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Tags")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Tip")
+                        .IsRequired()
+                        .HasMaxLength(700)
+                        .HasColumnType("nvarchar(700)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaterialId");
+
+                    b.ToTable("DisposalRule");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            MaterialId = 2,
+                            Name = "Пластмасова бутилка",
+                            Tags = "PET вода пластмаса шише бутилки",
+                            Tip = "Изпразни и смачкай бутилката. Провери маркировката на контейнера за опаковки."
+                        },
+                        new
+                        {
+                            Id = 2,
+                            MaterialId = 5,
+                            Name = "Батерия",
+                            Tags = "батерии акумулаторни",
+                            Tip = "Потърси специализиран съд за негодни батерии. Не ги смесвай с опаковки."
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Автомобилна гума",
+                            Tags = "стара автомобилна гума гуми автомобилни",
+                            Tip = "Провери къде общината приема излезли от употреба гуми."
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Мобилен телефон",
+                            Tags = "телефони смартфон GSM електроника",
+                            Tip = "Изтрий личните си данни и го предай заедно с другата малка електроника в специализиран пункт."
+                        },
+                        new
+                        {
+                            Id = 5,
+                            MaterialId = 1,
+                            Name = "Кутия от пица",
+                            Tags = "картон кутии за пица хартия",
+                            Tip = "Отдели чистия и сух картон. Мазните части и остатъците от храна не са за контейнера за хартия."
+                        },
+                        new
+                        {
+                            Id = 6,
+                            MaterialId = 3,
+                            Name = "Стъклен буркан",
+                            Tags = "буркани стъкло компот",
+                            Tip = "Изпразни буркана и свали капачката. Не добавяй керамика или огледала."
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Електроуред",
+                            Tags = "хладилник пералня уред електроуреди техника",
+                            Tip = "Провери графика за събиране на електрическо оборудване. Уточни предварително начина на транспортиране."
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Стари дрехи",
+                            Tags = "стар текстил тениска панталон",
+                            Tip = "Отдели годните за повторна употреба дрехи. Провери условията на специализираните контейнери за текстил."
+                        });
+                });
+
             modelBuilder.Entity("RePoint.Data.Entities.Favorite", b =>
                 {
                     b.Property<string>("UserId")
@@ -804,6 +899,15 @@ namespace RePoint.Data.Migrations
                     b.Navigation("HandoverRequest");
 
                     b.Navigation("OperatorUser");
+                });
+
+            modelBuilder.Entity("RePoint.Data.Entities.DisposalRule", b =>
+                {
+                    b.HasOne("RePoint.Data.Entities.Material", "Material")
+                        .WithMany()
+                        .HasForeignKey("MaterialId");
+
+                    b.Navigation("Material");
                 });
 
             modelBuilder.Entity("RePoint.Data.Entities.Favorite", b =>
