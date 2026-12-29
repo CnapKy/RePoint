@@ -16,7 +16,7 @@ public sealed class CatalogRepository(ApplicationDbContext db)
         => db.Campaigns.CountAsync(ct);
 
     public async Task<IReadOnlyList<Campaign>> ListCampaignsAsync(CancellationToken ct)
-        => await db.Campaigns.AsNoTracking().OrderByDescending(campaign => campaign.StartsAtUtc).ToListAsync(ct);
+        => await db.Campaigns.AsNoTracking().Include(c => c.CollectionPoint).OrderByDescending(campaign => campaign.StartsAtUtc).ToListAsync(ct);
 
     public async Task<IReadOnlyList<MaterialCatalogItem>> ListMaterialCatalogAsync(CancellationToken ct)
         => await db.Materials.AsNoTracking().OrderBy(material => material.Name).ThenBy(material => material.Id)

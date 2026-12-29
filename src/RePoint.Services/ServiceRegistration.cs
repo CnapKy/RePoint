@@ -11,6 +11,7 @@ public static class ServiceRegistration
         services.AddScoped<HandoverService>();
         services.AddScoped<AccountService>();
         services.AddScoped<CommunityService>();
+        services.AddScoped<ManagementService>();
         return services;
     }
 }

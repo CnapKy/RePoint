@@ -1,0 +1,20 @@
+@model RePoint.Services.LocationEdit
+@{ ViewData["Title"] = Model.Id == 0 ? "Нов пункт" : "Редакция на пункт"; }
+<form class="editor" method="post" asp-action="Point" asp-route-id="@Model.Id" data-confirm="Да се запазят ли данните за пункта?">
+    <a asp-action="Index">Управление</a>
+    <h1>@ViewData["Title"]</h1>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Име<input asp-for="Name" maxlength="120" required></label>
+    <label>Град<input asp-for="City" maxlength="120" required></label>
+    <label>Адрес<input asp-for="Address" maxlength="250" required></label>
+    <label>Работно време<input asp-for="Hours" maxlength="250" required></label>
+    <label>Оператор<select asp-for="OperatorId" asp-items='new SelectList(ViewBag.Operators, "Id", "Email")'><option value="">Без оператор</option></select></label>
+    <label>Материали<select asp-for="Materials" asp-items='new SelectList(ViewBag.Options, "Id", "Name")' multiple required></select></label>
+    <p>Посочи място на картата или попълни координатите ръчно.</p>
+    <div class="picker" id="picker"></div>
+    <label>Ширина<input asp-for="Latitude" type="text"></label>
+    <label>Дължина<input asp-for="Longitude" type="text"></label>
+    <label><input asp-for="Active"> Активен</label>
+    <button class="btn">Запази</button>
+</form>
+@section Scripts { <script src="~/js/picker.js" asp-append-version="true" defer></script> }

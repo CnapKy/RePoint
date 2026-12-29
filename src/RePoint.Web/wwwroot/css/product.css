@@ -174,3 +174,7 @@ meter{width:100%;accent-color:var(--forest)}
 .editor input,.editor textarea,.editor select,.board input,.catalog-heading input,textarea{width:100%;margin-top:.35rem}
 summary{cursor:pointer;color:var(--forest);font-weight:700}
 textarea{resize:vertical;padding:.8rem;border-radius:.65rem;font:inherit}
+.picker{height:310px;isolation:isolate;border-radius:12px}
+.editor input[type=checkbox]{width:1.2rem;height:1.2rem}
+.editor select[multiple]{height:10rem}
+.board a[aria-current]{background:var(--pale);padding:.5rem}
