@@ -11,10 +11,11 @@ public sealed class EstimatedWeightModelBinder : IModelBinder
         bindingContext.ModelState.SetModelValue(bindingContext.ModelName, value);
         var normalized = value.FirstValue?.Trim().Replace(',', '.');
 
-        if (decimal.TryParse(normalized, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
-                CultureInfo.InvariantCulture, out var kilograms))
+        if (value.Length == 1 && !string.IsNullOrEmpty(normalized)
+            && char.IsAsciiDigit(normalized[0]) && char.IsAsciiDigit(normalized[^1])
+            && decimal.TryParse(normalized, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var kilograms))
         {
-            int decimalPoint = normalized!.IndexOf('.');
+            int decimalPoint = normalized.IndexOf('.');
             if (decimalPoint >= 0 && normalized.Length - decimalPoint - 1 > 3)
             {
                 bindingContext.ModelState.TryAddModelError(bindingContext.ModelName,
