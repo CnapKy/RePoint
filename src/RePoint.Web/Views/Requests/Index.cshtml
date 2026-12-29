@@ -61,6 +61,13 @@ else
                     <span class="field-hint">Приблизително количество</span>
                     <strong>@request.EstimatedKg.ToString("0.###", bulgarian) кг</strong>
                 </div>
+                @if (request.CollectionPoint.IsActive)
+                {
+                    <a class="request-repeat" asp-action="Create" asp-route-pointId="@request.CollectionPointId"
+                       asp-route-materialId="@request.MaterialId" aria-label="Нова заявка по образец на заявка №@request.Id">
+                        <span class="icon icon-plus" aria-hidden="true"></span> Нова заявка по образец
+                    </a>
+                }
             </article>
         }
     </div>
