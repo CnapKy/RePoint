@@ -1,0 +1,65 @@
+@model RePoint.Services.PersonalBoard
+@{
+    ViewData["Title"] = "Моето табло";
+    var kg = Model.Totals.Sum(t => t.Kg);
+}
+<header class="catalog-heading">
+    <h1>Моето табло</h1>
+    <div class="actions">
+        <a asp-controller="Requests" asp-action="Index">Моите заявки (@Model.Pending активни)</a>
+        <a asp-area="Identity" asp-page="/Account/Manage/Profile">Профил</a>
+        @if (User.IsInRole("Operator")) { <a class="btn" asp-action="Queue">Прием на материали</a> }
+        @if (User.IsInRole("Administrator")) { <a class="btn" asp-controller="Manage" asp-action="Index">Управление</a> }
+        @if (User.IsInRole("Organizer") || User.IsInRole("Administrator")) { <a class="btn" asp-controller="Manage" asp-action="Event">Нова кампания</a> }
+    </div>
+</header>
+<div class="board">
+    <section>
+        <h2>Предадени материали</h2>
+        @if (kg == 0) { <p>Тук ще видиш количествата след потвърждение от оператор.</p> }
+        else
+        {
+            <p class="metric">@kg.ToString("0.###") кг</p>
+            @foreach (var entry in Model.Totals.Concat(Model.Months))
+            {
+                <div class="line"><strong>@entry.Material</strong> @entry.Kg.ToString("0.###") кг
+                    <progress max="@kg.ToString(System.Globalization.CultureInfo.InvariantCulture)" value="@entry.Kg.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="@entry.Material"></progress></div>
+            }
+            <a asp-action="Export">Изтегли отчет по материали (CSV)</a>
+        }
+    </section>
+    <section>
+        <h2>Известия</h2>
+        @if (!Model.Messages.Any()) { <p>Нямаш известия.</p> }
+        @if (Model.Messages.Any(n => !n.IsRead))
+        { <form asp-action="Read" method="post"><button class="text-link">Маркирай всички като прочетени</button></form> }
+        @foreach (var n in Model.Messages)
+        {
+            <div class="line"><small>@(n.IsRead ? "" : "Ново · ")@LocalTime.Display(n.CreatedAtUtc)</small><p>@n.Message</p></div>
+        }
+    </section>
+    <section>
+        <h2>Любими пунктове</h2>
+        @foreach (var point in Model.Favorites)
+        {
+            <form asp-action="Favorite" asp-route-id="@point.Id" method="post" class="line actions">
+                <a asp-controller="Points" asp-action="Details" asp-route-id="@point.Id">@point.Name</a>
+                <button class="text-link">Премахни</button>
+            </form>
+        }
+        <a asp-controller="Points" asp-action="Index">Към картата</a>
+    </section>
+    <section>
+        <h2>Моите кампании</h2>
+        @foreach (var c in Model.Events)
+        {
+            <div class="line"><strong>@c.Title</strong> · @LocalTime.Display(c.StartsAtUtc)
+                @if (c.EndsAtUtc >= DateTime.UtcNow)
+                {
+                    <form asp-action="Participate" asp-route-id="@c.Id" method="post" data-confirm="Да отмениш ли участието си?"><button class="text-link">Отпиши се</button></form>
+                }
+            </div>
+        }
+        <a asp-controller="Campaigns" asp-action="Index">Всички кампании</a>
+    </section>
+</div>

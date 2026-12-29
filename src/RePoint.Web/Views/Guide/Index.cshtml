@@ -1,0 +1,32 @@
+@model IReadOnlyList<RePoint.Data.MaterialCatalogItem>
+@{
+    ViewData["Title"] = "Къде да го изхвърля?";
+    var items = new (string Name, string Tags, string Code, string Tip)[] {
+        ("Пластмасова бутилка", "PET вода пластмаса шише бутилки", "PLASTIC", "Изпразни и смачкай бутилката. Провери маркировката на контейнера за опаковки."),
+        ("Батерия", "батерии акумулаторни", "BATTERY", "Потърси специализиран съд за негодни батерии. Не ги смесвай с опаковки."),
+        ("Автомобилна гума", "гуми автомобилни", "", "Провери къде общината приема излезли от употреба гуми."),
+        ("Мобилен телефон", "телефони смартфон GSM електроника", "", "Изтрий личните си данни и го предай заедно с другата малка електроника в специализиран пункт."),
+        ("Кутия от пица", "картон кутии за пица хартия", "PAPER", "Отдели чистия и сух картон. Мазните части и остатъците от храна не са за контейнера за хартия."),
+        ("Стъклен буркан", "буркани стъкло компот", "GLASS", "Изпразни буркана и свали капачката. Не добавяй керамика или огледала."),
+        ("Електроуред", "хладилник пералня уред електроуреди техника", "", "Провери графика за събиране на електрическо оборудване. Уточни предварително начина на транспортиране."),
+        ("Стари дрехи", "текстил тениска панталон", "", "Отдели годните за повторна употреба дрехи. Провери условията на специализираните контейнери за текстил.")
+    };
+}
+<header class="catalog-heading">
+    <h1>Къде да го изхвърля?</h1>
+    <label>Потърси предмет или материал<input type="search" data-filter=".guide-item" aria-describedby="matches" placeholder="Например буркан"></label>
+    <p role="status" id="matches"></p>
+</header>
+<div class="board">
+@foreach (var item in items)
+{
+    var match = Model.FirstOrDefault(m => m.Code == item.Code && m.ActivePointCount > 0);
+    <section class="guide-item" data-tags="@item.Tags">
+        <h2>@item.Name</h2>
+        <p>@item.Tip</p>
+        @if (match != null) { <a asp-controller="Points" asp-action="Index" asp-route-materialId="@match.Id">Пунктове за @match.Name.ToLower()</a> }
+        else { <a href="https://www.sofia.bg/bg/otpadaci">Указания на Столична община</a> }
+    </section>
+}
+</div>
+<p>Преди да тръгнеш, провери условията на място. Виж и <a href="https://www.ecopack.bg/bg/za-grajdani/polezni-pravila-za-razdelno-sybirane">правилата на ЕКОПАК за опаковките</a>.</p>

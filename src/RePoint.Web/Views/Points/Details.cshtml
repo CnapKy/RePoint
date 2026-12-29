@@ -15,6 +15,21 @@
         <h1 id="catalog-title">@point.Name</h1>
         <p>@point.City · @(point.IsDirectoryOnly ? "Информационна локация" : point.Id <= 2 ? "Демонстрационен пункт" : "Пункт за предаване")</p>
     </header>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="actions">
+            <form method="post" asp-controller="Desk" asp-action="Favorite" asp-route-id="@point.Id">
+                <button class="btn btn-secondary">Добави или премахни от любими</button>
+            </form>
+            <details>
+                <summary>Съобщи за неточност</summary>
+                <form method="post" asp-controller="Desk" asp-action="Report" asp-route-id="@point.Id">
+                    <label>Описание без лични данни<textarea name="text" maxlength="1000" required></textarea></label>
+                    <button class="btn">Изпрати сигнал</button>
+                </form>
+            </details>
+        </div>
+    }
     <div class="detail-grid catalog-detail">
         <section class="panel detail-panel" aria-labelledby="point-info">
             <h2 id="point-info">Информация за пункта</h2>

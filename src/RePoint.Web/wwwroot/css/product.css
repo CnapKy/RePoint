@@ -159,3 +159,18 @@ meter{width:100%;accent-color:var(--forest)}
     .notice,.nav-links.visible,.map-sheet,dialog[open],details[open]>*:not(summary){animation:arrive var(--transition) ease-out}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:var(--gap);margin:1.75rem 0;align-items:start}
+.board>section,.editor{border-radius:var(--radius);background:white;border:1px solid #d5e4d9;padding:clamp(1rem,3vw,2rem);min-width:0;overflow-wrap:anywhere}
+.board h2{font-size:1.33rem;margin-bottom:.75rem}
+.board p,.actions,.editor label,.board label,.board form button,.line{margin-block:.75rem}
+.board .metric{font-size:2rem;color:var(--forest);font-weight:800}
+.board progress{display:block;width:100%;accent-color:var(--forest)}
+.line{border-top:1px solid #d5e4d9;padding-top:.8rem}
+.request-extra{grid-column:1/-1;overflow-wrap:anywhere}
+.board a,.actions a:not(.btn),.line a{font-weight:700;color:var(--forest);text-decoration:underline;text-underline-offset:.2em}
+.editor{max-width:48rem;margin:auto}
+.editor label,.board label,.catalog-heading label{display:block;font-weight:650}
+.editor input,.editor textarea,.editor select,.board input,.catalog-heading input,textarea{width:100%;margin-top:.35rem}
+summary{cursor:pointer;color:var(--forest);font-weight:700}
+textarea{resize:vertical;padding:.8rem;border-radius:.65rem;font:inherit}

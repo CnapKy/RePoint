@@ -1,0 +1,26 @@
+@model List<HandoverRequest>
+@{ ViewData["Title"] = "Прием на материали"; }
+<a asp-action="Index">Към таблото</a>
+<h1>Прием на материали</h1>
+<p>Първите 50 чакащи заявки на твоите пунктове. Потвърди само след измерване на място.</p>
+@if (Model.Count == 0) { <p class="empty-state">Няма заявки за потвърждение.</p> }
+else
+{
+    <label>Търси по номер, пункт или материал <input type="search" data-filter=".queued" aria-describedby="hits"></label>
+    <p id="hits" role="status"></p>
+    <div class="board">
+    @foreach (var r in Model)
+    {
+        <section class="queued">
+            <h2>№@r.Id · @r.Material.Name</h2>
+            <p>@r.CollectionPoint.Name · @LocalTime.Display(r.SubmittedAtUtc)</p>
+            <p>Очаквано количество @r.EstimatedKg.ToString("0.###") кг</p>
+            <p>@r.Note</p>
+            <form method="post" asp-action="Confirm" asp-route-id="@r.Id" data-confirm="Потвърждаваш ли измереното количество по заявка №@r.Id?">
+                <label>Измерени килограми (0,001 до 500)<input name="actual" inputmode="decimal" maxlength="7" required></label>
+                <button class="btn">Потвърди предаване</button>
+            </form>
+        </section>
+    }
+    </div>
+}

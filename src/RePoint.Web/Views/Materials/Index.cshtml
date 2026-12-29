@@ -14,6 +14,8 @@
     }
     else
     {
+        <label>Търси материал<input data-filter=".material-card" type="search" aria-describedby="hits"></label>
+        <p id="hits" role="status"></p>
         <div class="material-grid material-catalog">
             @foreach (var item in Model)
             {

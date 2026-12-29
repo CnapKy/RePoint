@@ -26,6 +26,8 @@
 }
 else
 {
+    <label>Търси в тази страница по номер, материал или статус<input type="search" data-filter=".request-card" aria-describedby="hits"></label>
+    <p id="hits" role="status"></p>
     <div class="request-list">
         @foreach (var request in Model.Requests)
         {
@@ -33,7 +35,7 @@ else
             {
                 HandoverStatus.Submitted => "Подадена",
                 HandoverStatus.Confirmed => "Потвърдена",
-                HandoverStatus.Cancelled => "Отказана",
+                HandoverStatus.Cancelled => "Отменена",
                 _ => "Неизвестен статус"
             };
             var submittedUtc = DateTime.SpecifyKind(request.SubmittedAtUtc, DateTimeKind.Utc);
@@ -68,6 +70,20 @@ else
                         <span class="icon icon-plus" aria-hidden="true"></span> Нова заявка по образец
                     </a>
                 }
+                <div class="request-extra">
+                    @if (request.Note != null) { <p>@request.Note</p> }
+                    @if (request.ConfirmedDelivery is {} delivery)
+                    {
+                        <strong>Предадени @delivery.ActualKg.ToString("0.###", bulgarian) кг · @LocalTime.Display(delivery.ConfirmedAtUtc)</strong>
+                    }
+                    else if (request.CancelledUtc is {} date) { <p>Отменена на @LocalTime.Display(date)</p> }
+                    else if (request.Status == HandoverStatus.Submitted)
+                    {
+                        <form asp-controller="Desk" asp-action="Cancel" asp-route-id="@request.Id" method="post" data-confirm="Да отмениш ли заявка №@request.Id?">
+                            <button class="text-link">Отмени заявката</button>
+                        </form>
+                    }
+                </div>
             </article>
         }
     </div>
